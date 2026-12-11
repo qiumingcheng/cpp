@@ -61,19 +61,23 @@ cpp/
 
 ### 0.2 五个产品仓库、九个特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-11-23 的 UNION ALL 列裁剪补齐提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-11 的 SQL 0.75 湖表向标融合提交。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
 | 距离复用＋Top-K 下推＋列裁剪 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-ann-distance-topk-column-pruning` | `533c4bde563f6a221f176bd41d2bffc78223c2a3` | `openGauss-server/` |
-| 向量＋标量过滤融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-vector-scalar-filter` | `0a566ec55bd7d93e3154bf803ecb802bd620ba19` | `openGauss-vector-filter-p12/` |
+| 向量＋标量过滤融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-vector-scalar-filter` | `b61f756c6e1e8b0a573313dbf2fb5783891c269a` | `openGauss-vector-filter-p12/` |
 | 文本＋向量混合召回 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-hybrid-recall` | `bdda19c2a613c3584ac40099f1e1ae9921d9830f` | `openGauss-hybrid-recall-consolidate/` |
 | 原生多跳图／PG 内核 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-native-graph` | `54b31bef68d6874ae10403c6ef5ff966c93cbe4d` | `.worktrees/pg19-graph-core/postgres19/` |
 | 原生多跳图／AGE 适配 | [age](https://github.com/qiumingcheng/age) | `codex/migrate-pg19-native-graph` | `dc9f36cb93c3687fceef140707cd72303b62934b` | `.worktrees/pg19-graph-core/apache-age-pg19-port/` |
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL074／内核、扩展、SDK6、UNION ALL、文档与测试 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `16ea3ae0b758db6787318332f2cf72822339c245` | `opengauss-native-lake/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并和向标融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `26255517a66329f58e5de790382602151aad50bd` | `opengauss-native-lake/` |
+
+- **2026-12-11 原生湖 SQL 0.75 支持向标融合。** 产品分支从 `bd4231d25a` 快进至 `26255517a6`。合并提交 `3df7cffc94` 保留普通表向标融合 `b61f756c6e` 的历史。湖表专项 Release、Debug 各 381/381，普通表 1439/1439、原生回归 8/8，SQL 0.75 兼容回归 41/41。发布回执为 `native_lake_vector_scalar_fusion_publication`。[使用说明与 SQL 示例](https://github.com/qiumingcheng/openGauss-server/blob/26255517a66329f58e5de790382602151aad50bd/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%B9%96%E8%A1%A8%E5%90%91%E9%87%8F%E4%B8%8E%E6%A0%87%E9%87%8F%E8%BF%87%E6%BB%A4.md)
+
+- **2026-12-08 原生湖 SQL 0.75 合并 delta 与 del**。产品分支从 `a63dc4df2` 普通快进到 `bd4231d25a`。新建普通原生湖表的首个 inline 载体同时保存数据版本和 Parquet 位置删除，存量表可在维护窗口逐表迁移。本机 Release 定向验证 41/41，覆盖连续更新、历史快照、CDC、并发下刷和迁移失败回滚。外部 DuckLake 表和标准绑定的分区叶沿用分表布局。详见[产品提交](https://github.com/qiumingcheng/openGauss-server/commit/bd4231d25ae9a1802183d4837384f0ecf05bdab3)及发布回执 `unified_inline_publication`。
 
 - **2026-11-23 原生湖补齐无外层 WHERE 的 UNION ALL 列裁剪**。产品分支从 `6d729baff` 普通快进到表中提交，第一父链顶部仍为五条湖表提交。A 兼容模式定向回归 Debug 9/9、Release 8/9，真实 Parquet 湖表保留重复行。复测差异和历史提交对应关系见[本次复测](公共文档/工作区维护/Codex云端迁移/原生湖SQL074云端迁移与异地复测完整指南.md#2026-11-23-union-all-无外层-where-列裁剪)和[发布回执](公共文档/工作区维护/Codex云端迁移/原生湖SQL074云端发布回执.json)中的 `native_lake_union_all_publication`。
 

@@ -7773,5 +7773,86 @@
     },
     "force_update": false,
     "created_pr": false
+  },
+  "unified_inline_publication": {
+    "date": "2026-12-08",
+    "verified_at": "2026-12-08T08:16:40+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "a63dc4df2397798658220351af5e4390025e1b80",
+      "verified_remote_tip": "bd4231d25ae9a1802183d4837384f0ecf05bdab3",
+      "tree": "7a61b514934a4467b70ec413173aecdedd14bfd7",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/bd4231d25ae9a1802183d4837384f0ecf05bdab3",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/"
+    },
+    "validation": {
+      "qualified_scope": "ordinary native CREATE lake tables on a single node",
+      "build": "Release incremental build and isolated installation",
+      "binary_sha256": "b854b66d69f1d052a40a4b7a58b88e1ad96399d5d9747fa1722373643a929904",
+      "test": "integration/opengauss-native-lake/tests/native_unified_inline.py",
+      "assertions_passed": 41,
+      "assertions_total": 41,
+      "local_log_relative_to_cpp": ".build/opengauss-native-lake/unified-inline.dLKLSZ/unified-regression-accept.log",
+      "test_instance_stopped": true,
+      "pending_qualification": [
+        "OGRAC",
+        "scale performance"
+      ]
+    }
+  },
+  "native_lake_vector_scalar_fusion_publication": {
+    "date": "2026-12-11",
+    "verified_at": "2026-12-11T09:57:38+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "bd4231d25ae9a1802183d4837384f0ecf05bdab3",
+      "source_branch": "codex/migrate-vector-scalar-filter",
+      "source_tip": "b61f756c6e1e8b0a573313dbf2fb5783891c269a",
+      "merge_commit": "3df7cffc94d5a051db11f79252c7cd69d66a5257",
+      "verified_remote_tip": "26255517a66329f58e5de790382602151aad50bd",
+      "tree": "594ee773eb0aa6f85b8cfb38f9f7cf347d9a8a30",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/26255517a66329f58e5de790382602151aad50bd",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "公共文档/openGauss原生湖存储/湖表向量与标量过滤.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_vector_scalar_fusion.py"
+    },
+    "validation": {
+      "release": {
+        "binary_sha256": "c515d81506afd83f13ccad6c157978da07fe93ac9fdb44f4968adf4a02b15c64",
+        "lake_assertions_passed": 381,
+        "lake_assertions_total": 381,
+        "explain_analyze_plans": 112
+      },
+      "debug_assertions_enabled": {
+        "binary_sha256": "0d1fc3603796be5740aff8de5e5231a8bba2929d429cba8c3f8cc2e69c92db0b",
+        "lake_assertions_passed": 381,
+        "lake_assertions_total": 381,
+        "explain_analyze_plans": 112
+      },
+      "ordinary_table": {
+        "core_passed": 1439,
+        "core_total": 1439,
+        "native_passed": 8,
+        "native_total": 8,
+        "cancel_sqlstate": "57014",
+        "connection_reuse": "pass",
+        "first_run": "Native golden output differed in the order of equal-distance rows. An independent clean-database replay passed with the original expected files."
+      },
+      "sql075_unified_inline": {
+        "passed": 41,
+        "total": 41
+      },
+      "pending_qualification": [
+        "production-scale latency and recall"
+      ]
+    }
   }
 }
