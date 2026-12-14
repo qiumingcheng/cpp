@@ -7854,5 +7854,45 @@
         "production-scale latency and recall"
       ]
     }
+  },
+  "native_lake_explain_publication": {
+    "date": "2026-12-14",
+    "verified_at": "2026-12-14T22:53:22+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "26255517a66329f58e5de790382602151aad50bd",
+      "verified_remote_tip": "fb6e23a38232a69fa4f9872fb3fa39d0e897da27",
+      "tree": "6ec8a999f368ae2a8456cf14d185245baab82fad",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/fb6e23a38232a69fa4f9872fb3fa39d0e897da27",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "公共文档/openGauss原生湖存储/湖表向量与标量过滤.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_vector_scalar_fusion.py"
+    },
+    "validation": {
+      "release": {
+        "binary_sha256": "f207caaf18690194e7c131f43bab3857f026c4b0853d4d1712ce3a500a0a64ad",
+        "options": [
+          "--pq",
+          "--mvcc",
+          "--explain"
+        ],
+        "lake_assertions_passed": 403,
+        "lake_assertions_total": 403,
+        "explain_specific_assertions": 22,
+        "result_sha256": "0ac147112a926733ee26d038ed7f2ff7340b0775612fbda765f4a68ef562b9ac"
+      },
+      "sql075_unified_inline": {
+        "passed": 41,
+        "total": 41,
+        "log_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+      },
+      "python_syntax_files_checked": 50,
+      "git_diff_check": "pass",
+      "scope": "Isolated incremental Release build. Debug and full historical replay suites were not rerun."
+    }
   }
 }

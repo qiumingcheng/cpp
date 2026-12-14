@@ -61,7 +61,7 @@ cpp/
 
 ### 0.2 五个产品仓库、九个特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-11 的 SQL 0.75 湖表向标融合提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-14 的 SQL 0.75 湖表 EXPLAIN 提交。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
@@ -73,7 +73,9 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并和向标融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `26255517a66329f58e5de790382602151aad50bd` | `opengauss-native-lake/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合和 EXPLAIN | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `fb6e23a38232a69fa4f9872fb3fa39d0e897da27` | `opengauss-native-lake/` |
+
+- **2026-12-14 原生湖 SQL 0.75 分层展示执行计划。** 产品分支从 `26255517a6` 快进至 `fb6e23a382`。普通湖表的文本计划显示扫描方式、逻辑索引名和索引条件，`ANALYZE` 展示文件覆盖与回退，`VERBOSE` 保留诊断明细。隔离 Release 湖表专项 403/403，增量表与升级回归 41/41。复测参数为 `--pq --mvcc --explain`，发布回执为 `native_lake_explain_publication`。[使用说明与示例](https://github.com/qiumingcheng/openGauss-server/blob/fb6e23a38232a69fa4f9872fb3fa39d0e897da27/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%B9%96%E8%A1%A8%E5%90%91%E9%87%8F%E4%B8%8E%E6%A0%87%E9%87%8F%E8%BF%87%E6%BB%A4.md)
 
 - **2026-12-11 原生湖 SQL 0.75 支持向标融合。** 产品分支从 `bd4231d25a` 快进至 `26255517a6`。合并提交 `3df7cffc94` 保留普通表向标融合 `b61f756c6e` 的历史。湖表专项 Release、Debug 各 381/381，普通表 1439/1439、原生回归 8/8，SQL 0.75 兼容回归 41/41。发布回执为 `native_lake_vector_scalar_fusion_publication`。[使用说明与 SQL 示例](https://github.com/qiumingcheng/openGauss-server/blob/26255517a66329f58e5de790382602151aad50bd/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%B9%96%E8%A1%A8%E5%90%91%E9%87%8F%E4%B8%8E%E6%A0%87%E9%87%8F%E8%BF%87%E6%BB%A4.md)
 
