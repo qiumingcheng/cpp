@@ -7894,5 +7894,57 @@
       "git_diff_check": "pass",
       "scope": "Isolated incremental Release build. Debug and full historical replay suites were not rerun."
     }
+  },
+  "native_lake_cost_model_publication": {
+    "date": "2026-12-15",
+    "verified_at": "2026-12-15T08:21:48+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "fb6e23a38232a69fa4f9872fb3fa39d0e897da27",
+      "verified_remote_tip": "f4f54a1c05ae1e914332e254793cd8cc8c421447",
+      "tree": "a7980e474be82e9585cd96f47f8bc43ae0a33639",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/f4f54a1c05ae1e914332e254793cd8cc8c421447",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "公共文档/openGauss原生湖存储/湖表DQL与DML代价模型.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_lake_costs.py"
+    },
+    "validation": {
+      "test_date": "2026-12-14",
+      "profile": "Isolated incremental Release",
+      "binary_sha256": "1982e3b12be43bd8fd8aef54c0fb87b312a34399d16f34e105f4168775cbc67d",
+      "tests": {
+        "native_lake_costs": {
+          "passed": 213,
+          "total": 213,
+          "result_sha256": "ee8e03f85e573a483158756ed042dcdb2c2e040eb2ae9eb129c465be99fa2d52"
+        },
+        "native_vector_scalar_fusion": {
+          "passed": 403,
+          "total": 403,
+          "result_sha256": "94c89f4690a6935d28ba5d4b7505c7742c0f353961062311e61937ed8c91cc87",
+          "options": [
+            "--pq",
+            "--mvcc",
+            "--explain"
+          ]
+        },
+        "native_unified_inline": {
+          "passed": 41,
+          "total": 41,
+          "result_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+        }
+      },
+      "verified_product_files": 19,
+      "git_diff_check": "pass",
+      "scope": "The publication check verified file and result hashes. No new test execution, Debug build or production-scale calibration."
+    },
+    "limitations": [
+      "Small MERGE inputs may have inaccurate estimates for the split between INSERT and UPDATE.",
+      "The model charges for latest-version rechecks without changing their execution."
+    ]
   }
 }
