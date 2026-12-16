@@ -7946,5 +7946,61 @@
       "Small MERGE inputs may have inaccurate estimates for the split between INSERT and UPDATE.",
       "The model charges for latest-version rechecks without changing their execution."
     ]
+  },
+  "native_lake_merge_sync_publication": {
+    "date": "2026-12-16",
+    "verified_at": "2026-12-16T13:50:30+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "f4f54a1c05ae1e914332e254793cd8cc8c421447",
+      "verified_remote_tip": "f70a5d5c6eaf303cffd076f5e6efb36f889e6b0b",
+      "tree": "e4435f67caa6281f1080e359bfac635c3159c096",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/f70a5d5c6eaf303cffd076f5e6efb36f889e6b0b",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "integration/opengauss-native-lake/README_MIGRATION.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_merge_sync.py"
+    },
+    "validation": {
+      "test_date": "2026-12-16",
+      "profile": "Isolated single-node Release/O2, A compatibility, SQL 0.75",
+      "binary_sha256": "9e76f4d1838defd1acbefa498f6e01ff18d64ed5f0a81bf6766693e8d958d324",
+      "verified_source_files": 13,
+      "source_manifest_sha256": "d013ca41ade778364eb2100e9f0b79485cc4c737fccb396c88ebb2fb2dde7794",
+      "test_driver_sha256": "42612399d88d3f7bb7306dc17a9256da9ca75a499979c14405cbf7687db2012a",
+      "tests": {
+        "native_merge_sync": {
+          "passed": 130,
+          "total": 130,
+          "result_sha256": "03fb7123fc72c910182573b6ca8cfeb29ca81b2aba48d270a26f14972a742b44",
+          "expected_rejections_or_retries": 30
+        },
+        "ordinary_merge": {
+          "passed": 12,
+          "total": 12,
+          "result_sha256": "c86a926553909c097f9dfeb8143369cfcfa9e12802e35fca88c646d3fb89be90"
+        },
+        "native_lake_costs": {
+          "passed": 213,
+          "total": 213,
+          "result_sha256": "9e328c1c8aaa26a4aaddd13d3727159d3e8bfb1aa6d86856370c89cbb23ca871"
+        },
+        "native_unified_inline": {
+          "passed": 41,
+          "total": 41,
+          "result_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+        }
+      },
+      "git_diff_check": "pass",
+      "scope": "Release results and staged source and driver hashes verified at publication. No new database run during push."
+    },
+    "limitations": [
+      "Native lake partition parents and full joins without hashable or mergeable conditions remain restricted.",
+      "A concurrent key change can require a transaction retry with SQLSTATE 40001.",
+      "The single 4,000-by-4,000 mixed MERGE took 50.578 seconds. Large dense updates and multinode execution remain unverified."
+    ]
   }
 }

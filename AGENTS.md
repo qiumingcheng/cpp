@@ -61,7 +61,7 @@ cpp/
 
 ### 0.2 五个产品仓库、九个特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-15 的 SQL 0.75 湖表读写代价模型提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-16 的 SQL 0.75 湖表 MERGE 全量同步提交。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
@@ -73,7 +73,9 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、EXPLAIN 和读写代价模型 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `f4f54a1c05ae1e914332e254793cd8cc8c421447` | `opengauss-native-lake/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、EXPLAIN、读写代价模型和 MERGE 全量同步 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `f70a5d5c6eaf303cffd076f5e6efb36f889e6b0b` | `opengauss-native-lake/` |
+
+- **2026-12-16 原生湖 SQL 0.75 MERGE 全量同步。** 产品分支从 `f4f54a1c05` 快进至 `f70a5d5c6e`。单节点普通湖表支持 `UPDATE SET *`、`INSERT *` 和 `WHEN NOT MATCHED BY SOURCE` 条件更新或删除。隔离 Release 专项 130/130，普通表 MERGE 12/12，代价 213/213，增量表与升级 41/41。分区父表直接参与和纯不等式全连接仍受限，批量改写性能有待优化。见[用法与复测入口](https://github.com/qiumingcheng/openGauss-server/blob/f70a5d5c6eaf303cffd076f5e6efb36f889e6b0b/integration/opengauss-native-lake/README_MIGRATION.md)及发布回执 `native_lake_merge_sync_publication`。
 
 - **2026-12-15 原生湖 SQL 0.75 读写代价模型。** 产品分支从 `fb6e23a382` 快进至 `f4f54a1c05`。优化器分别估算 Delta 和 Parquet 的扫描成本，ModifyTable 计入写入与最新版本重检。隔离 Release 代价专项 213/213，向标融合与 EXPLAIN 403/403，增量表与升级回归 41/41。复测见[湖表 DQL 与 DML 代价模型](https://github.com/qiumingcheng/openGauss-server/blob/f4f54a1c05ae1e914332e254793cd8cc8c421447/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%B9%96%E8%A1%A8DQL%E4%B8%8EDML%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B.md)，发布回执为 `native_lake_cost_model_publication`。
 
