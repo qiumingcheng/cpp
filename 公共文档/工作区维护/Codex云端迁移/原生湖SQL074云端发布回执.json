@@ -8002,5 +8002,72 @@
       "A concurrent key change can require a transaction retry with SQLSTATE 40001.",
       "The single 4,000-by-4,000 mixed MERGE took 50.578 seconds. Large dense updates and multinode execution remain unverified."
     ]
+  },
+  "native_lake_explain_sources_merge_publication": {
+    "date": "2026-12-17",
+    "verified_at": "2026-12-17T10:24:10+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "f70a5d5c6eaf303cffd076f5e6efb36f889e6b0b",
+      "verified_remote_tip": "aa73c1f20b9578bedcd1001703dbf49ba16e63a9",
+      "tree": "fa33e2a76eee198af24295feb173e714a54f9b2c",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/aa73c1f20b9578bedcd1001703dbf49ba16e63a9",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "公共文档/openGauss原生湖存储/湖表DQL与DML代价模型.md",
+      "test_drivers": [
+        "integration/opengauss-native-lake/tests/native_lake_costs.py",
+        "integration/opengauss-native-lake/tests/native_merge_sync.py"
+      ]
+    },
+    "validation": {
+      "test_date": "2026-12-17",
+      "profile": "Isolated single-node Release, SQL 0.75",
+      "binary_sha256": "f5eef5401c74770820dceabfa143eb137f5a5376bf0447888aeab8e06536c5f7",
+      "verified_source_files": 12,
+      "source_manifest_sha256": "525b5f0861b4e48a8a0d5144ad41a1eb4d68a1205d448db43ded1a5e8306c9e9",
+      "test_driver_sha256": {
+        "native_merge_sync.py": "80de2f339730b6707d8815fc5c7420a039cb7725159b9ff4042a92c863a2ba2c",
+        "native_lake_costs.py": "53978c3e369051db0f6b17d4cc5f8a0f578779d614daec3d6701ddd21989b7f6"
+      },
+      "tests": {
+        "native_merge_sync": {
+          "passed": 147,
+          "total": 147,
+          "result_sha256": "258c757e7912ff58c049c3c686e9470025dea0e5c39d239a14a87e05bac68998"
+        },
+        "ordinary_merge": {
+          "passed": 12,
+          "total": 12,
+          "result_sha256": "179178bda37695bf12eef834432d1e960b6b4c9fbdd61ea059879d28c8d64fc9"
+        },
+        "native_lake_costs": {
+          "passed": 244,
+          "total": 244,
+          "result_sha256": "3b26e284a44ba0da8eff08d5e9d9fc424f2b74799299919293978a4b0567aa20"
+        },
+        "native_vector_scalar_fusion": {
+          "passed": 403,
+          "total": 403,
+          "result_sha256": "5fccb65f7df79d32f8f6b64ce2724aee0fa5a6ff34eb17c1e52047ef222106dc"
+        },
+        "native_unified_inline": {
+          "passed": 41,
+          "total": 41,
+          "result_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+        }
+      },
+      "total_passed": 847,
+      "total": 847,
+      "git_diff_check": "pass",
+      "scope": "Checked the final Release results, binary identity, staged C/C++ inputs and MERGE driver against the test evidence. Validated both Python drivers and the new Makefile header dependency with a dry run. No database restart during publication."
+    },
+    "limitations": [
+      "The full join for target IDs 1,2,3 and source IDs 2,3,4 estimated zero inserts and deletes. Execution inserted one row and deleted one row. The selectivity algorithm is unchanged.",
+      "Delta and Parquet row estimates are apportioned by effective row counts. Matching rows may be concentrated in one source."
+    ]
   }
 }
