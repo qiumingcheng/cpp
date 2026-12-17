@@ -61,7 +61,7 @@ cpp/
 
 ### 0.2 五个产品仓库、九个特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-17 的 SQL 0.75 湖表扫描明细和 MERGE 分支展示提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-17 的 SQL 0.75 湖表 MERGE 行数估算修复提交。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
@@ -73,7 +73,9 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步和执行计划明细 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `aa73c1f20b9578bedcd1001703dbf49ba16e63a9` | `opengauss-native-lake/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步和执行计划明细 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `ab77a98fffd19550c6bd2a5280fd509523ce35ad` | `opengauss-native-lake/` |
+
+- **2026-12-17 原生湖 SQL 0.75 MERGE 行数估算修复。** 产品分支从 `aa73c1f20b` 快进至 `ab77a98fff`。当统计信息足以判断单列等值连接的键值重合程度时，连接和写入共用匹配行、源表独有行、目标表独有行的估算。隔离 Release 889/889，新增 42 项检查。多列连接、过滤后的来源和不完整的稀疏键统计仍沿用原估算。见[原例及适用范围](https://github.com/qiumingcheng/openGauss-server/blob/ab77a98fffd19550c6bd2a5280fd509523ce35ad/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%B9%96%E8%A1%A8DQL%E4%B8%8EDML%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B.md)和发布回执 `native_lake_merge_overlap_publication`。
 
 - **2026-12-17 原生湖 SQL 0.75 扫描明细和 MERGE 分支。** 产品分支从 `f70a5d5c6e` 快进至 `aa73c1f20b`。普通 `EXPLAIN` 按顺序列出湖表 MERGE 的分支条件和操作。`VERBOSE` 分列 Delta 和 Parquet 扫描明细，加上 `ANALYZE` 可核对实际读取和写入行数。隔离 Release 847/847。全连接时插入和删除行数仍可能低估。见[使用说明与复测入口](https://github.com/qiumingcheng/openGauss-server/blob/aa73c1f20b9578bedcd1001703dbf49ba16e63a9/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%B9%96%E8%A1%A8DQL%E4%B8%8EDML%E4%BB%A3%E4%BB%B7%E6%A8%A1%E5%9E%8B.md)及发布回执 `native_lake_explain_sources_merge_publication`。
 

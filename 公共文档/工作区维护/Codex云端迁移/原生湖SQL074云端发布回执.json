@@ -8069,5 +8069,72 @@
       "The full join for target IDs 1,2,3 and source IDs 2,3,4 estimated zero inserts and deletes. Execution inserted one row and deleted one row. The selectivity algorithm is unchanged.",
       "Delta and Parquet row estimates are apportioned by effective row counts. Matching rows may be concentrated in one source."
     ]
+  },
+  "native_lake_merge_overlap_publication": {
+    "date": "2026-12-17",
+    "verified_at": "2026-12-17T10:56:23+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "aa73c1f20b9578bedcd1001703dbf49ba16e63a9",
+      "verified_remote_tip": "ab77a98fffd19550c6bd2a5280fd509523ce35ad",
+      "tree": "71b13256db59c6c972213691e14b320ec99b560f",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/ab77a98fffd19550c6bd2a5280fd509523ce35ad",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "公共文档/openGauss原生湖存储/湖表DQL与DML代价模型.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_lake_costs.py"
+    },
+    "validation": {
+      "test_date": "2026-12-17",
+      "profile": "Isolated single-node Release, SQL 0.75",
+      "binary_sha256": "7ec6e23101f79bb7660d3f50222a032e9d99294800dedec7fb372f3874621f54",
+      "files_sha256": {
+        "contrib/og_lake/lake_inline_scan.cpp": "a5b5b4beb4dc411c06ebdfc349a3d1a3f8797a417e33b8b012c7d6c629e79175",
+        "contrib/og_lake/lake_modify.cpp": "07b8021df8fc7e22e5562698470d14bab613a1c12137f33c9976669837323a7b",
+        "integration/opengauss-native-lake/tests/native_lake_costs.py": "1cd1135d7fc5979953be23345ec91e8be541d57bad3cd4bbcd2c938ffddb9a03",
+        "src/gausskernel/optimizer/path/costsize.cpp": "686459d260ee8b6ee0da06b9dafe6acad5cb2b7a736795a31cc9eb5e72dc137c",
+        "src/include/access/og_lake_modify_cost.h": "fbcec70c71cd67cfed6a06d1e07c55d723630a1cd8703f5fe0e4287d6eaaff27",
+        "公共文档/openGauss原生湖存储/湖表DQL与DML代价模型.md": "4db580a524919c7461ea43a7bf17d74062b91167a39f7872fdd0ba216abe9aa3"
+      },
+      "tests": {
+        "lake_merge": {
+          "passed": 147,
+          "total": 147,
+          "result_sha256": "907940dfc47c0f411761daa781b603f2032bf53ce7941982ebacd79b8e37873a"
+        },
+        "costs": {
+          "passed": 286,
+          "total": 286,
+          "result_sha256": "4d187cc16a446fec7fc94a451724caebc44edd87806157437aaa0288bc012c73"
+        },
+        "fusion": {
+          "passed": 403,
+          "total": 403,
+          "result_sha256": "85d8ea2a28664ed9d98b5ff6f34fc8dd3790463656542028bada64d8f0664d7f"
+        },
+        "ordinary_merge": {
+          "passed": 12,
+          "total": 12,
+          "result_sha256": "66068ef54f438571a6b3d7d6d547990bb8b8d936dcd0152967c59f19f71b9596"
+        },
+        "inline_upgrade": {
+          "passed": 41,
+          "total": 41,
+          "result_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+        }
+      },
+      "total_passed": 889,
+      "total": 889,
+      "new_cost_checks": 42,
+      "git_diff_check": "pass",
+      "scope": "Verified staged files, archived binary, build inputs and all five regression reports. No database rerun during publication."
+    },
+    "limitations": [
+      "Filtered sources, composite keys, repeated values and inadequate statistics can still produce inaccurate estimates.",
+      "The range shortcut requires estimated unique integer keys filling both intervals. Statistics can become stale."
+    ]
   }
 }
