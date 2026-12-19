@@ -8136,5 +8136,135 @@
       "Filtered sources, composite keys, repeated values and inadequate statistics can still produce inaccurate estimates.",
       "The range shortcut requires estimated unique integer keys filling both intervals. Statistics can become stale."
     ]
+  },
+  "native_lake_gv_layout_publication": {
+    "date": "2026-12-19",
+    "verified_at": "2026-12-19T13:50:01+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "ab77a98fffd19550c6bd2a5280fd509523ce35ad",
+      "commits": [
+        "238d47b8ecb0a0e70ae1565c144da6e74e657dfa",
+        "fc41a882b0e13c9d4b6b0dcdd84f4dc781122bc5"
+      ],
+      "verified_remote_tip": "fc41a882b0e13c9d4b6b0dcdd84f4dc781122bc5",
+      "tree": "79fd39d3ad921d7bd514f7ab4573667011360d1e",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/fc41a882b0e13c9d4b6b0dcdd84f4dc781122bc5",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "integration/opengauss-native-lake/README_MIGRATION.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_gv_layout.py"
+    },
+    "validation": {
+      "test_date": "2026-12-19",
+      "profile": "Isolated single-node Release, SQL 0.75, og_lake_gv 1.0",
+      "binary_sha256": "ffcc4943668d17aa441d2feae24653a59333531a997fe95ae423333fa6102795",
+      "files_sha256": {
+        "contrib/og_lake/CMakeLists.txt": "82b85283188a7f27766b13570eb0054b70e9c1d7ae9e2faadb812913e506069b",
+        "contrib/og_lake/Makefile": "52913422dca86e9dc7aa06146c52b849ac3e27be3b0c3891c9682315f00fff7e",
+        "contrib/og_lake/lake_catalog.cpp": "72a1c3abbb89c17c334adf8b5421885e64c7df8a5768d74422ae6c5d33243e6b",
+        "contrib/og_lake/lake_file_catalog.cpp": "192c6c3e8fcab7103640c067739797b3658022140f41e366929e97435a29aafd",
+        "contrib/og_lake/lake_flush.cpp": "54bbbf506e477416e65e7c1715746cc404270e3f84f32285a127ca33e6af787a",
+        "contrib/og_lake/lake_gv.cpp": "00570ecd3c2b5b650b19330d06714047bad6d19d0e31089899076f435f19df30",
+        "contrib/og_lake/lake_gv.h": "055d3fb8b8b66857d5f78aa6535f9ac783f4f95654531c28ad18479515d5a67c",
+        "contrib/og_lake/lake_gv_ranges.cpp": "6b8a0b4964b43d2dcf1b4624829fc8c3f69462902989385f86e2991011748c82",
+        "contrib/og_lake/lake_index.cpp": "ed79c1d500c1833642f4bc0e2830e458cacaa76ec6a028ddd0a31f057c1ad507",
+        "contrib/og_lake/lake_inline_private.h": "6049ce3a567626762716ad0497e1ae192f3bfb28b21d74ba94131908d7811bf6",
+        "contrib/og_lake/lake_inline_reader.cpp": "ac326373b931868331689e36d21fff505090f286c2ea0ed3a950e06f94e02e1c",
+        "contrib/og_lake/lake_inline_scan.cpp": "39a4221cca96abd7208f931b3c7883aafe8c9cf2e88634e457e21b9485bf3fb4",
+        "contrib/og_lake/lake_locator.cpp": "269befe17e2583f7de8e880a735d0a6919849147a85a4467f5453396b10645c2",
+        "contrib/og_lake/lake_locator.h": "2ff6a5d361f7fae70ddfe833b5cde8df0217a34fac42ae2fbacbe628657fcbbc",
+        "contrib/og_lake/lake_modify.cpp": "40e576dccb77c883967b2ff674b3cd1bff34ee3692f64679ab5886971f035be5",
+        "contrib/og_lake/lake_modify.h": "0f24c561d7454cd9e0935164480b6617a08a88f3a32825134d25a8414005fc64",
+        "contrib/og_lake/lake_native_partition_modify.cpp": "30279ca6602d34ec79400a9f21e6b95505850eae6d63b7a2a68a8f24a590090e",
+        "contrib/og_lake/lake_publish.cpp": "e47b84679c6b2c9590187fc98c7c2413e9934620e828f8ff68c5d3887bd04ea0",
+        "contrib/og_lake/lake_row_lock.cpp": "1658d019124d3c3f191b5c9001b69e73c25d4b348ce3a1a050008a762ca19772",
+        "contrib/og_lake/lake_txn.cpp": "1a3efe89c2ed5e5b2999f7c2866f75113d02a077a8082977ecf460ed848d91be",
+        "contrib/og_lake/lake_txn_private.h": "488a0b111b0e558ebe11c685386ad35bde5d594b766d5b72475ee49e862c7efa",
+        "contrib/og_lake/og_lake.cpp": "cc11aa75b1fdca4f6d557cead3ae72a51ca61fd2d4640fac511c85918ca12e8f",
+        "contrib/og_lake/og_lake_gv--1.0.sql": "ed50095609261680dd4b0b1772bc354cd4e0519a65adcce7ad9bda35f0f34a30",
+        "contrib/og_lake/og_lake_gv.control": "c577a87b34a8f26c2d6e7c507a178e4780a9591e0ef90aba9929e2c88c5bfd2f",
+        "integration/opengauss-native-lake/README_MIGRATION.md": "0c1495ac8a40a4e8186fd37519bf3f2dd470247e55395cf0012999bd4eac7d69",
+        "integration/opengauss-native-lake/tests/native_dml_epq.py": "afd5d039aa40bd80aa9a7ebabef1bbf8f5317b80e889f728c98b79ef96b0b5a7",
+        "integration/opengauss-native-lake/tests/native_dml_txn.py": "dcdb3f580c8f4d85cadd82c25fa0e77cba6ba7f40888b4b5ca67b2cd654f2d72",
+        "integration/opengauss-native-lake/tests/native_gv_bench.py": "67ce6d0c62f64f0a9a30bf1843089399cff2514fa8007fed69bfecacce2aaf5d",
+        "integration/opengauss-native-lake/tests/native_gv_layout.py": "e6d03e386b02ca39c417f35455d30015ec87c8f0d2dcacba2443e9048a5c2c3c",
+        "integration/opengauss-native-lake/tests/native_merge_sync.py": "29c5e5131f0a4e9c0c5d5adc833004317c8757b496d6615cb680cbeb21942683",
+        "src/common/backend/catalog/heap.cpp": "d0193adba1e49e9523b5116aa6b31b50771d8ab57640257b2103048069499652",
+        "src/gausskernel/optimizer/commands/tablecmds.cpp": "10ba8f59200ceb555bfaf035a7b5eec515068dcdee0fa10dcec1ce95168601af",
+        "src/gausskernel/runtime/executor/execMerge.cpp": "de201aef8bc4ecd0cd6f1c49168d638340956482447d8274a8cedcac09e7827b"
+      },
+      "tests": {
+        "gv_layout": {
+          "passed": 483,
+          "total": 483,
+          "result_sha256": "52252e1dc19fffc71bb815120806549c8e3cf6a4de523b745aab721f699236c5"
+        },
+        "lake_merge": {
+          "passed": 147,
+          "total": 147,
+          "result_sha256": "df15e284975faa095f94443152505d13860ac313823c29ff64089a3a33099295"
+        },
+        "epq": {
+          "passed": 39,
+          "total": 39,
+          "result_sha256": "9ae9617354681293203158f2d4923fc65874c625c90060baff3e43875be0dee9"
+        },
+        "txn": {
+          "passed": 36,
+          "total": 36,
+          "result_sha256": "5045d5c0257762d19f35a5a10a02018247be2b37e8df6efffdc9e7decfa2e8c8"
+        },
+        "costs": {
+          "passed": 286,
+          "total": 286,
+          "result_sha256": "abf125832cfb07ce20131009edcd63469732d7791af40640164056d404cf5246"
+        },
+        "inline_upgrade": {
+          "passed": 41,
+          "total": 41,
+          "result_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+        },
+        "ordinary_merge": {
+          "passed": 12,
+          "total": 12,
+          "result_sha256": "a1d3ed8e4cd0a0de7b0448bc5c6d9aa2184edc53d22965b8363fe9c08b85e06b"
+        },
+        "fusion": {
+          "passed": 403,
+          "total": 403,
+          "result_sha256": "42d68c008a29e9b33856310fb7468796e740fee804b7fe88c7c947567617d49c"
+        }
+      },
+      "total_passed": 1447,
+      "total": 1447,
+      "paired_benchmarks": {
+        "checks_outside_regression_total": 618,
+        "results_sha256": {
+          "paired1-active.json": "70cc0fbfd9ec770ce96f1025f889b3319f2f35c88670084b533ecc550eda36c7",
+          "paired1-snapshot.json": "2b1e67888df7f6a3c7d49b1dd4db8b2d88e83d382738c80c55aaa3b4e1189e0d",
+          "paired2-active.json": "35f69b0dfeed839acc5d00038897cadd1555cb9178dd067889ada79140872b93",
+          "paired2-snapshot.json": "2de15a17513cebec63680c1f8df30669376ddf913767e79442dd3fc76409dffa",
+          "paired3-active.json": "0985af3ff20f5cf5133e02268506725511c5a1983b12e3e6c4c88835bd2ba6a6",
+          "paired3-snapshot.json": "905b1cff2e8ed2a7d4010b24b664d91d20411ba03287efe612f9119c125b4556"
+        },
+        "refresh_rows": 10000,
+        "refresh_runs": 3,
+        "refresh_median_ms": {
+          "native": 51.76,
+          "gv": 176.77
+        },
+        "scope": "Native flush compared with GV freeze, compact, flush and publish combined."
+      },
+      "git_diff_check": "pass",
+      "scope": "Verified the published files against the archived build inputs and test scripts. Checked the binary and previous test results without rerunning the database at publication. The README was added after testing."
+    },
+    "limitations": [
+      "Opt-in layout for ordinary single-node lake tables at READ COMMITTED. No real GV instance was tested.",
+      "Full snapshot refresh has higher maintenance costs. Business indexes, online schema changes and historical snapshot binding are unavailable in this layout."
+    ]
   }
 }
