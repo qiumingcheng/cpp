@@ -61,7 +61,7 @@ cpp/
 
 ### 0.2 五个产品仓库、九个特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-19 的 SQL 0.75 默认 GV 布局与下刷优化提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-19 的 SQL 0.75 GV 双层视图原生写入提交。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
@@ -73,7 +73,9 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局与下刷优化 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `e16cdf348207d7e61a7c8dbe76aa4862ae5c5178` | `opengauss-native-lake/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化与视图原生写入 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `773b748a4f9da791faf15c547213c0067c48d0b9` | `opengauss-native-lake/` |
+
+- **2026-12-19 原生湖 SQL 0.75 双层视图原生写入。** 产品分支从 `e16cdf3482` 快进至 `773b748a4f`。可选扩展 `og_lake_gv_view` 模拟 GV 双层视图，`enable_native_lake_dml` 默认关闭。开启后支持 INSERT、UPDATE、DELETE 和基础 MERGE，普通查询继续展开视图。隔离 Release 通过 2,818 项检查。实机存储和索引接口仍需验证。见[启用与复测步骤](https://github.com/qiumingcheng/openGauss-server/blob/773b748a4f9da791faf15c547213c0067c48d0b9/integration/opengauss-native-lake/README_MIGRATION.md#sql-075-通过-gv-双层视图写入)和发布回执 `native_lake_gv_view_publication`。
 
 - **2026-12-19 原生湖 SQL 0.75 默认 GV 布局与下刷优化。** 产品分支从 `fc41a882b0` 快进至 `e16cdf3482`。单节点新建普通湖表默认使用 `og_lake_gv 1.1` 并自动注册。已有表保持原布局，显式指定 `binding_mode 'create'` 可新建原合并增量表。隔离 Release 通过 2,777 项检查。1 万行连续完整下刷中位数从 64.48 毫秒降至 46.81 毫秒，同轮原布局为 41.62 毫秒。升级与测试范围见[启用和复测步骤](https://github.com/qiumingcheng/openGauss-server/blob/e16cdf348207d7e61a7c8dbe76aa4862ae5c5178/integration/opengauss-native-lake/README_MIGRATION.md)和发布回执 `native_lake_gv_refresh_publication`。
 

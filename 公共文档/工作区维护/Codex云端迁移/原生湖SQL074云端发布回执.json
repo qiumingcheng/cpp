@@ -8460,5 +8460,219 @@
       "Each generation still merges a full snapshot. Business indexes, online schema changes and historical snapshot binding remain unavailable in this layout.",
       "Plain autocommit queries also slowed to about 56 ms during an earlier batch. Restarting the isolated instance restored normal latency. Root cause and long-run stability remain unverified."
     ]
+  },
+  "native_lake_gv_view_publication": {
+    "date": "2026-12-19",
+    "verified_at": "2026-12-19T21:41:40+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "e16cdf348207d7e61a7c8dbe76aa4862ae5c5178",
+      "commits": [
+        "773b748a4f9da791faf15c547213c0067c48d0b9"
+      ],
+      "verified_remote_tip": "773b748a4f9da791faf15c547213c0067c48d0b9",
+      "tree": "0cd200303ba4509b5dc9222cfd05519c9b53486d",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/773b748a4f9da791faf15c547213c0067c48d0b9",
+      "push": "fast-forward"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "product_guide": "integration/opengauss-native-lake/README_MIGRATION.md",
+      "test_driver": "integration/opengauss-native-lake/tests/native_gv_aligned.py",
+      "test_drivers": [
+        "integration/opengauss-native-lake/tests/native_gv_aligned.py",
+        "integration/opengauss-native-lake/tests/native_gv_compare.py",
+        "integration/opengauss-native-lake/tests/native_gv_view.py"
+      ]
+    },
+    "validation": {
+      "test_date": "2026-12-19",
+      "profile": "Isolated single-node Release, SQL 0.75, og_lake_gv 1.1, optional og_lake_gv_view 1.0, AStore",
+      "binary_sha256": "94ec4666dfe4085091fb5ad5b19857c36fbf7d10a50197c90ff4672f1f1b3bb1",
+      "files_sha256": {
+        "contrib/og_lake/CMakeLists.txt": "aae40e43756e8125c474d99cfcee6b8ea49626458ec238550a80b4756ebaebf9",
+        "contrib/og_lake/Makefile": "24d07104aaff270aa6ef0c0847405c0420e48a029a98a6c174c1fe6be3290c44",
+        "contrib/og_lake/lake_gv.cpp": "ab291e7c75de12c56ea5766ba0990518d158b9099454b552bd4805deba9f7c39",
+        "contrib/og_lake/lake_gv.h": "d37df470219caa30fe232449e13409f7c4d265e1ce1a092b05641c967c4a8179",
+        "contrib/og_lake/lake_modify.cpp": "7a2c51ffcca01b9c56765b03c38aa8cb6a4a0cebdecc851159340dfe3fb1a08e",
+        "contrib/og_lake/lake_publish.cpp": "880e4526a9c584c45b1e71631b558dbc9e8aca3d1338ed79d1defb61eb9d6b3f",
+        "contrib/og_lake/lake_view.cpp": "41e4b09c30d73c93a359ef71293606bec77e4451d1d4c826b99be3affb7a69c8",
+        "contrib/og_lake/lake_view_store.cpp": "0b20977edb9c9f89b90693661ee072c193a1ab0408944a9c7791a6cb39104fb7",
+        "contrib/og_lake/lake_view_store.h": "4e75b460c43c767a8e03758e1e9944aa9c44a49ce02eef4fd9503fa4e9a60066",
+        "contrib/og_lake/og_lake.cpp": "dbd83afcc8bc903c0082966af33c00934a9ac79adb51ed54b8fea30630405657",
+        "contrib/og_lake/og_lake_gv_view--1.0.sql": "12ce9c7d3df47f420b0919ea359e74cc317fcca0aa75020961f7f82784f8d74b",
+        "contrib/og_lake/og_lake_gv_view.control": "ceb2081f36afd3609a0ebf7d5418c3c02d85f950a498965b21b73e80aec0ebfb",
+        "integration/opengauss-native-lake/README_MIGRATION.md": "af805403c5b2540a79a080a79a6c5c4bf604b9dde722982837ffe3b4fba283d8",
+        "integration/opengauss-native-lake/tests/native_gv_aligned.py": "676b35d64d5a44d105434a57b7167cc3a207b94c9bd88b6acd202226b7816e41",
+        "integration/opengauss-native-lake/tests/native_gv_compare.py": "694440c2797ff5daaa64bf5af2386449162ce3ba2842ba6de1a8ec8f9d280990",
+        "integration/opengauss-native-lake/tests/native_gv_view.py": "e74172f3c467833204d38e2176cb1bb044c2f63c8a8cfa893a66264f3c1b386a",
+        "src/common/backend/parser/parse_merge.cpp": "c6104461dcb07c8b25ffd355ea69ffd3d2a267e4933c9dff1574fda435eb9c31",
+        "src/common/backend/utils/misc/guc/guc_sql.cpp": "190eebf616c6c609dae0b069c225d97846e253bbd3933d86048e33f5d5abf50b",
+        "src/gausskernel/optimizer/commands/explain.cpp": "d7d618d742ebe77af0bf6ed71f5952402659f9f61bdbaef41c3c8dfcdec5d78b",
+        "src/gausskernel/optimizer/path/allpaths.cpp": "0d4b4789737fec5aad0f59d658ec4d7c61749a88b65b84f44743f9b46f582a03",
+        "src/gausskernel/optimizer/plan/planner.cpp": "d5ca43a3d48995e18e969640bbf840a5678916a5bf2a219f81eb130b84dd5112",
+        "src/gausskernel/optimizer/plan/setrefs.cpp": "b5a36d3f70ef6d00d1eccdded160b1d9368c29c1f038553424863268ffe97a8a",
+        "src/gausskernel/optimizer/prep/prepjointree.cpp": "911162aff2a425e0fffb091a6d50e9173f572ee4b7accdf475ac9295345e7847",
+        "src/gausskernel/optimizer/rewrite/rewriteHandler.cpp": "1f5955fb64a2bd44ce44b4ad44f0b5b05d1323bf71abbb42d87bbc8d3c0354f9",
+        "src/gausskernel/runtime/executor/execJunk.cpp": "217d5c6470fa61139183605a8167c5477e53ae6647fff2328c0eaab5bf87ae16",
+        "src/gausskernel/runtime/executor/execMain.cpp": "494c0dce24f6b5c0f1101cbba36a81fecf4647e1210ce950310a736f0301144e",
+        "src/gausskernel/runtime/executor/execMerge.cpp": "ac436f6699239e32f6553f06586b9c7ba17379c72bd549c3e3ba91f77c1db396",
+        "src/gausskernel/runtime/executor/nodeModifyTable.cpp": "10fe89c2b156e83749dc906721d429022ab6c3faf6c1868fef737a9154714ed5",
+        "src/include/access/lake_view.h": "47735b1d5224a2ae119a5c86ac92f878a3f4d01f3a87b00737213b90356c91dd",
+        "src/include/knl/knl_guc/knl_session_attr_sql.h": "1af22f095c04f225638648777c0a05080a5bf6398b0fc9ae1ff890c0702969d2"
+      },
+      "tests": {
+        "view": {
+          "passed": 513,
+          "total": 513,
+          "result_sha256": "c61fb858f1b3c9f033f11fb79afc07f1c8438bcc73dac25d00a8d1245e8db455"
+        },
+        "cost": {
+          "passed": 286,
+          "total": 286,
+          "result_sha256": "0ab0edd0110b9a27a070fc3c47b82c81787989af8d2752e1ff41fbdfeb7eb464"
+        },
+        "unified": {
+          "passed": 41,
+          "total": 41,
+          "result_sha256": "1ccb6957ca0c8bf6c83f53cbdb8e9a244385e690d5e94da259a0f06e782812c9"
+        },
+        "aligned": {
+          "passed": 530,
+          "total": 530,
+          "result_sha256": "42ca16afc29753f730cb844513ba7e8dacc0a0a3111e9ddbbf3cd1b413a29551"
+        },
+        "merge": {
+          "passed": 147,
+          "total": 147,
+          "result_sha256": "5680c1fbb6e22c605dc17832d92e3f5d13caa5b9112f68dd6aa8d67fa473d99a"
+        },
+        "fusion": {
+          "passed": 403,
+          "total": 403,
+          "result_sha256": "b405debdb8b3c30ea279633edeb86295326f9928b30535d8d9089b63e13606f5"
+        },
+        "default": {
+          "passed": 105,
+          "total": 105,
+          "result_sha256": "447c9d2924d6ee2b3be0132eb1b3005297e562239393c00769c6b6545c256f3c"
+        },
+        "ordinary": {
+          "passed": 12,
+          "total": 12,
+          "result_sha256": "d659bf841971eb89153e299f4bae0c39ba379e0cb1d80a29ac2104155f378064"
+        },
+        "layout": {
+          "passed": 483,
+          "total": 483,
+          "result_sha256": "2969588b54fbcfc3d779a5637e47e22a563ae0cfcc605876bb489592bfd919b2"
+        },
+        "txn": {
+          "passed": 36,
+          "total": 36,
+          "result_sha256": "3e5c01cf03ac24995e2a1c04d541400a8d58d3989aa36d2021b59342c9e402cb"
+        },
+        "epq": {
+          "passed": 39,
+          "total": 39,
+          "result_sha256": "fb17b000c78715313e1091d4b73850b4db024bb1c7a4c200ad58679d459f5141"
+        },
+        "upgrade": {
+          "passed": 112,
+          "total": 112,
+          "result_sha256": "89897331d7bb8f0c20f107b3f314c2d5a5a8cb69751bcad1aa7fea099e516be8"
+        },
+        "refresh": {
+          "passed": 65,
+          "total": 65,
+          "result_sha256": "1ce872cd61c68d6ea93661c8fb356ebc50fb66794f31aaaa00d76e3bd637e586"
+        },
+        "v100": {
+          "passed": 9,
+          "total": 9,
+          "result_sha256": "b0afa92e8a191a881f9ec96716203396fc9a157c44f4d7f559a63e2b9a40836a"
+        },
+        "v300": {
+          "passed": 23,
+          "total": 23,
+          "result_sha256": "8f4e84a81ccc703b73ccaaa57f0b9ac79f67a601d995eb14f1e0755b4efd14af"
+        },
+        "rebind": {
+          "passed": 14,
+          "total": 14,
+          "result_sha256": "766ac793138148dc869f0a2049ac7c54b34ed94a1c23d14a85e0d040c59815b0"
+        }
+      },
+      "total_passed": 2818,
+      "total": 2818,
+      "aligned_rerun": {
+        "cases": 37,
+        "passed": 544,
+        "advisory_waits": 30,
+        "relation_waits": 3,
+        "counted_again": false,
+        "result_sha256": "4d77d0b239366e447cc7ac8462f7a0a34225866ab31f17fa3a59017cff2e3a13"
+      },
+      "delta_300k_median_seconds": {
+        "previous_local_view": {
+          "insert": 0.567302,
+          "update": 1.857548,
+          "delete": 1.014474,
+          "merge": 2.998633
+        },
+        "gv": {
+          "insert": 0.56439,
+          "update": 1.801117,
+          "delete": 1.077989,
+          "merge": 2.90654
+        },
+        "gv_no_dt_index": {
+          "insert": 0.338261,
+          "update": 0.980188,
+          "delete": 0.626009,
+          "merge": 1.752074
+        }
+      },
+      "merge_source_rows": 600000,
+      "probe_business_index_median_ms": {
+        "unindexed": 26.93,
+        "btree": 15.348
+      },
+      "snapshot_300k_delete_median_seconds": {
+        "snapshot-pair-timings": {
+          "pre_view": 2.237544,
+          "current_view": 4.646256
+        },
+        "analysis-pair-timings": {
+          "pre_view": 2.294529,
+          "current_view": 2.232063
+        },
+        "paired-direct-timings": {
+          "pre_view": 2.21015,
+          "current_view": 2.128478
+        },
+        "paired-again-timings": {
+          "pre_view": 2.235572,
+          "current_view": 2.123798
+        },
+        "paired-fresh-timings": {
+          "pre_view": 1.742461,
+          "current_view": 1.736017
+        },
+        "paired-fresh-end_to_end": {
+          "pre_view": 1.873716,
+          "current_view": 1.865709
+        }
+      },
+      "git_diff_check": true,
+      "scope": "Rechecked all 30 committed files against the tested input hashes. The 2818 checks include expected errors, retries and repeated sizes. Supplemental timing and the combined rerun are excluded. No new database run during publication."
+    },
+    "limitations": [
+      "The native view path defaults to off. The optional compatibility extension models GV locally. Dstore, Formation, Xstore and GV hardware remain untested.",
+      "The view path supports one MATCHED UPDATE and one NOT MATCHED INSERT with optional action conditions. Trigger fallback has no equivalent MERGE.",
+      "Each 300k-row trigger INSERT, UPDATE and DELETE hit the 30-second limit. No completed trigger timing or full-batch speedup was inferred.",
+      "Snap DELETE had intermittent slow samples under repeated rollbacks. The cause remains undetermined. Fresh committed tables were measured separately."
+    ]
   }
 }
