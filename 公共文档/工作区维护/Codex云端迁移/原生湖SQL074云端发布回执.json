@@ -8674,5 +8674,84 @@
       "Each 300k-row trigger INSERT, UPDATE and DELETE hit the 30-second limit. No completed trigger timing or full-batch speedup was inferred.",
       "Snap DELETE had intermittent slow samples under repeated rollbacks. The cause remains undetermined. Fresh committed tables were measured separately."
     ]
+  },
+  "native_lake_clean_publication": {
+    "date": "2026-12-19",
+    "verified_at": "2026-12-19T22:09:56+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/native-lake-clean",
+      "previous_remote_tip": null,
+      "prerequisite_merge": "e273e47a06789d106dbbe5aad3ab461224befeb0",
+      "commits": [
+        "b4565b7c4130638dc74c54b2a2f8bad6bba8670f",
+        "258cbf5a1c8db49dc1a45ebba7c4e381bd5266ca",
+        "9cd1e164d6a4c54db555b750d6007eef6bfb9d72",
+        "14256aec5c0b9ca0a6d90a98122b35ddaa16e28b",
+        "17287c22e096023f0de80f98b212071a5cf5371f",
+        "087ed8e5ac10add92cb16a3a5b0ffbdb91f95491",
+        "4ea06569cb7bf2ff46fb46b8ae9e0606c2a478c5",
+        "7169f97fbf3675f7465a644fe9e0563d7f477260",
+        "2feb9e56f9db99c8ae73cd09bd2cb1a703e6cf30",
+        "a71ee40303d9591473528b506c922e368d398269",
+        "82e2a875e241160d2b8a30e384ebafb5ae90004c",
+        "a602a8ccc6bcb2f2e0000a0d08a673be8ee73975"
+      ],
+      "verified_remote_tip": "a602a8ccc6bcb2f2e0000a0d08a673be8ee73975",
+      "tree": "0cd200303ba4509b5dc9222cfd05519c9b53486d",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/a602a8ccc6bcb2f2e0000a0d08a673be8ee73975",
+      "push": "new branch",
+      "preserved_branch": "codex/migrate-native-lake",
+      "preserved_remote_tip": "773b748a4f9da791faf15c547213c0067c48d0b9"
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": ".worktrees/native-lake-clean/",
+      "default_branch_for_recovery": "codex/migrate-native-lake",
+      "product_guide": "integration/opengauss-native-lake/README_MIGRATION.md"
+    },
+    "validation": {
+      "test_date": "2026-12-19",
+      "profile": "Isolated single-node incremental Release",
+      "tracked_files": 17160,
+      "identical_final_tree": true,
+      "series_trees": [
+        "39cc2cbab5d3f4c735aae6b760019b23d07abe95",
+        "ef5b0a7e25be7e8f595578bd10388a8b0195a4dc",
+        "983163fa2896b17a30e663e449785f60f0233dc5",
+        "8cf93ba5dc82c8f0a06e8be5c4e0cb434367eca1",
+        "861333a36d078b3b473e4add5b452f25fc29378d",
+        "fc6ab95c437a8c68a1fac3e118c48f020a6ca6a5",
+        "3a745988334dbf7328ab959f2dc5aef280265da3",
+        "2e14432419ea864bc3610e9e5e06d518e617a9e5",
+        "2cc2904ee234a2593c76593cc42c3e368e080295",
+        "a69172170c6f653c8d9effdb6b2fe364f38197ba",
+        "7debe89b3193f54ddd09df4c267b77f24511f40a",
+        "0cd200303ba4509b5dc9222cfd05519c9b53486d"
+      ],
+      "view_dml_replayed_on": "4ea06569cb7bf2ff46fb46b8ae9e0606c2a478c5",
+      "verified_patch_count": 5,
+      "tests": {
+        "aligned": 544,
+        "compat": 327,
+        "default": 105,
+        "epq": 39,
+        "fusion": 403,
+        "layout": 483,
+        "merge": 147,
+        "ordinary": 12,
+        "refresh": 65,
+        "txn": 36,
+        "upgrade": 112,
+        "v100": 9,
+        "v300": 23,
+        "view": 513
+      },
+      "total_passed": 2818,
+      "total": 2818,
+      "scope": "Two SDK providers built. Steps 02 to 04 compiled by translation unit. Steps 05 to 12 linked and tested. The final regression total excludes intermediate runs. Rechecked trees and recorded results at publication."
+    },
+    "limitations": [
+      "GV native storage and permissions require integration testing. The five view write patches were replayed on the local step 07 fixture."
+    ]
   }
 }
