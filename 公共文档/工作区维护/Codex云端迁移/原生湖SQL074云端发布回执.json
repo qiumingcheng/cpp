@@ -4,7 +4,7 @@
     "repository": "qiumingcheng/openGauss-server",
     "source": ".worktrees/native-lake-clean/",
     "version_index": "AGENTS.md §0.2",
-    "release_record": "native_lake_clean_dstore_publication",
+    "release_record": "native_lake_clean_ustore_publication",
     "note": "跨工作区接续按版本索引选择正式分支。顶层 branch 和历史回执中的分支保留发布当时的取值。"
   },
   "date": "2026-11-21",
@@ -8855,5 +8855,49 @@
       "source_receipt": "native_lake_dstore_publication",
       "checks": "已比对迁入前后的完整文件树，逐文件核对 35 个变更，检查 Python 语法、空白和补丁反向应用，推送后回读远端。复用相同源码树的既有测试结果，未重跑数据库测试。"
     }
+  },
+  "native_lake_clean_ustore_publication": {
+    "date": "2026-12-23",
+    "verified_at": "2026-12-23T17:44:58+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/native-lake-clean",
+      "previous_remote_tip": "b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e",
+      "commits": [
+        "2a528cac004051bc0d9b98878e076802f425b59c"
+      ],
+      "verified_remote_tip": "2a528cac004051bc0d9b98878e076802f425b59c",
+      "tree": "a5cd40e0429fc7c7f0c5ce626964e92e99e4358e",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/2a528cac004051bc0d9b98878e076802f425b59c",
+      "push": "fast-forward",
+      "files": 4,
+      "insertions": 278,
+      "deletions": 59
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": ".worktrees/native-lake-clean/",
+      "official_lake_branch": "codex/native-lake-clean"
+    },
+    "validation": {
+      "feature_commits": 14,
+      "builds": [
+        "Debug",
+        "Release"
+      ],
+      "ustore_indexed_checks": 544,
+      "ustore_indexed_lock_waits": 33,
+      "ustore_no_dt_index_checks": 129,
+      "snapshot_delete_engines": [
+        "AStore",
+        "UStore"
+      ],
+      "snapshot_delete_rows_per_run": 300000,
+      "snapshot_delete_runs": 32,
+      "checks": "各专项覆盖有重叠。每次全删提交后用独立连接确认视图和活动 Delta 均为空，Delete 有 30 万个不同的行号。推送前比对测试版本差异，推送后回读正式分支。"
+    },
+    "limitations": [
+      "仅验证本机 GV 兼容视图的 Delta 和 Delete。已有数据库中的函数和表不会自动升级。",
+      "测试连接退出时仍有临时模式依赖导致的清理报错，已独立核对提交结果。"
+    ]
   }
 }

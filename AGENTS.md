@@ -81,8 +81,10 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化、视图原生写入与单机 DStore 适配 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) | `codex/native-lake-clean` | `b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e` | `.worktrees/native-lake-clean/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化、视图原生写入、单机 DStore 适配与 GV 视图 UStore 支持 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) | `codex/native-lake-clean` | `2a528cac004051bc0d9b98878e076802f425b59c` | `.worktrees/native-lake-clean/` |
 | DStore 单机适配／实例关闭与 WAL 恢复 | [dstore（私有）](https://github.com/qiumingcheng/dstore) | `main` | `0856e77689580957598941fbd9cfcb5860653ffa` | `.worktrees/opengauss-dstore/dstore/` |
+
+- **2026-12-23 GV 兼容湖表支持 UStore。** [第 14 个提交](https://github.com/qiumingcheng/openGauss-server/commit/2a528cac004051bc0d9b98878e076802f425b59c) 让 Delta 和 Delete 继承模板表的行存类型，换代后保持不变。UStore 的行号索引使用 UBTree。已有表不会自动转换。Debug 和 Release 下共验证 32 次纯快照 30 万行全删。见发布回执 `native_lake_clean_ustore_publication`。
 
 - **2026-12-23 湖表正式分支。** [第 13 个提交](https://github.com/qiumingcheng/openGauss-server/commit/b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e) 在原 12 个整理提交之上补齐 DStore 接入。与迁移分支 `codex/migrate-native-lake` 的 `af6c3daa2` 文件树完全相同。跨分支核对使用 `git diff <旧版本> <新版本>` 或比较树对象，提交号允许不同。见发布回执 `native_lake_clean_dstore_publication`。
 
