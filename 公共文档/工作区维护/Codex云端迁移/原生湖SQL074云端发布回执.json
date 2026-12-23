@@ -4,7 +4,7 @@
     "repository": "qiumingcheng/openGauss-server",
     "source": ".worktrees/native-lake-clean/",
     "version_index": "AGENTS.md §0.2",
-    "release_record": "native_lake_clean_ustore_publication",
+    "release_record": "native_lake_clean_flashback_publication",
     "note": "跨工作区接续按版本索引选择正式分支。顶层 branch 和历史回执中的分支保留发布当时的取值。"
   },
   "date": "2026-11-21",
@@ -8898,6 +8898,43 @@
     "limitations": [
       "仅验证本机 GV 兼容视图的 Delta 和 Delete。已有数据库中的函数和表不会自动升级。",
       "测试连接退出时仍有临时模式依赖导致的清理报错，已独立核对提交结果。"
+    ]
+  },
+  "native_lake_clean_flashback_publication": {
+    "date": "2026-12-23",
+    "verified_at": "2026-12-23T20:07:19+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/native-lake-clean",
+      "previous_remote_tip": "2a528cac004051bc0d9b98878e076802f425b59c",
+      "commits": [
+        "6c685e3302db896db5cc3d033e1b0f1519f4ee7e"
+      ],
+      "verified_remote_tip": "6c685e3302db896db5cc3d033e1b0f1519f4ee7e",
+      "tree": "65e0b52ade01e53049121be67082a16b67e29ca2",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/6c685e3302db896db5cc3d033e1b0f1519f4ee7e",
+      "push": "fast-forward",
+      "files": 6,
+      "insertions": 678,
+      "deletions": 0
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": ".worktrees/native-lake-clean/",
+      "official_lake_branch": "codex/native-lake-clean"
+    },
+    "validation": {
+      "feature_commits": 15,
+      "build": "Debug",
+      "extension": "og_lake_gv_flashback",
+      "test": "integration/dstore/flashback.py",
+      "dstore_row_checks": 166,
+      "dstore_page_checks": 166,
+      "lock_waits_included": 4,
+      "checks": "已在单节点上验证原生 GV 湖表和兼容视图的历史查询、整表恢复、回滚、权限及并发等待，另做了重启和 2000 行差异写回复测。发布前核对受测文件、Make 安装产物及测试脚本哈希，发布后回读正式分支。"
+    },
+    "limitations": [
+      "恢复点限已发布的同一列结构版本的快照，不含两次下刷间的任意提交时点。",
+      "未重建 CMake 或验证私有 GV 集群。"
     ]
   }
 }
