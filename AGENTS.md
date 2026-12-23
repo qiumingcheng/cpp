@@ -59,9 +59,9 @@ cpp/
 - 新机器的源码目录可以通过 clone 或独立 worktree 准备；已有目录先检查所属仓库、分支及 dirty 状态，不自动覆盖。使用 Git worktree 时由 Git 在该环境创建，不复制另一台机器的 `.git` 链接文件。
 - `.build/`、`.install/`、`.runtime/`、容器和数据库数据目录是各机器独立的环境资产。文中的默认端口、库名和容器名只是定位线索，不表示新机器已经存在或正在运行这些服务。
 
-### 0.2 五个产品仓库、九个特性分支与接续版本
+### 0.2 产品仓库、特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-19 的 SQL 0.75 GV 双层视图原生写入提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-23 的 SQL 0.75 单机 DStore 适配提交。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
@@ -73,7 +73,12 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化与视图原生写入 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `773b748a4f9da791faf15c547213c0067c48d0b9` | `opengauss-native-lake/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化、视图原生写入与单机 DStore 适配 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9` | `opengauss-native-lake/` |
+| DStore 单机适配／实例关闭与 WAL 恢复 | [dstore](https://github.com/qiumingcheng/dstore)（私有） | `main` | `0856e77689580957598941fbd9cfcb5860653ffa` | `.worktrees/opengauss-dstore/dstore/` |
+
+- **2026-12-23 原生湖单机 DStore 适配。** [湖表开发分支提交](https://github.com/qiumingcheng/openGauss-server/commit/af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9) 包含可选行级与存页路径、独立进程源码及测试。普通表和湖表默认存储保持不变。配套 DStore 版本为 `0856e77689`。整理分支仍在 `a602a8ccc6`。见发布回执 `native_lake_dstore_publication`。
+
+- **2026-12-23 DStore 首次发布。** 本地 `codex/integrate-opengauss` 对应 `github/main`，原始仓库 `dstore/` 的 `origin` 仍指向 GitCode。此仓库保存引擎侧改动，配套 openGauss 代码见上方湖表开发分支。见[发布回执](公共文档/工作区维护/Codex云端迁移/原生湖SQL074云端发布回执.json)中 `native_lake_dstore_publication.engine`。
 
 - **2026-12-19 原生湖整理分支，按需检出。** [qiumingcheng/openGauss-server 的 `codex/native-lake-clean`](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) 对应 `a602a8ccc6bcb2f2e0000a0d08a673be8ee73975`，工作树为 `.worktrees/native-lake-clean/`。公共基线 `e273e47a06` 后有 12 个连续提交。第 07 步 `4ea06569cb` 之后的 [5 个提交](https://github.com/qiumingcheng/openGauss-server/compare/4ea06569cb7bf2ff46fb46b8ae9e0606c2a478c5...a602a8ccc6bcb2f2e0000a0d08a673be8ee73975) 用于评审 GV 视图原生写入。默认接续仍使用上表的 `codex/migrate-native-lake`。发布时两个分支的文件树相同，原分支历史保留。见发布回执 `native_lake_clean_publication`。
 

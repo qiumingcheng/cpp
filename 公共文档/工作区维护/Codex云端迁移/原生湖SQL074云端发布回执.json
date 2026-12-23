@@ -8753,5 +8753,65 @@
     "limitations": [
       "GV native storage and permissions require integration testing. The five view write patches were replayed on the local step 07 fixture."
     ]
+  },
+  "native_lake_dstore_publication": {
+    "date": "2026-12-23",
+    "verified_at": "2026-12-23T16:57:38+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/migrate-native-lake",
+      "previous_remote_tip": "773b748a4f9da791faf15c547213c0067c48d0b9",
+      "commits": [
+        "af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9"
+      ],
+      "verified_remote_tip": "af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9",
+      "tree": "3d6250bf9dbac7441c2cd6dc65bc4a3a9302de44",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9",
+      "push": "fast-forward",
+      "files": 35,
+      "insertions": 2642,
+      "deletions": 13
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": "opengauss-native-lake/",
+      "integration": "integration/dstore/",
+      "test_drivers": [
+        "integration/dstore/ordinary.py",
+        "integration/dstore/rows.py",
+        "integration/dstore/lake.py"
+      ],
+      "companion_engine": "qiumingcheng/dstore",
+      "engine_branch": "main",
+      "engine_commit": "0856e77689580957598941fbd9cfcb5860653ffa"
+    },
+    "validation": {
+      "test_date": "2026-12-23",
+      "source": "本机单机接入实测，发布时核对补丁、文件树、回执和 GitHub 分支，未重新运行数据库测试。",
+      "patch_sha256": "f0d930c30eee2427749154887c2cd70bf7be35eca89f5142c6d8baa406b958de",
+      "ordinary_row_checks": 50,
+      "ordinary_page_checks": 23,
+      "lake_row_checks": 1760,
+      "lake_page_checks_prior_build": 1760,
+      "lake_page_checks_final_targeted": 142,
+      "lake_original_checks": 1645,
+      "commit_recovery_cases": 3
+    },
+    "limitations": [
+      "仅单机模式，跨引擎快照冲突可能返回 40001。行级索引限单列整数 B 树。尚未完成旧代回收、生产验证或私有 GV 实机联调。"
+    ],
+    "engine": {
+      "repository": "https://github.com/qiumingcheng/dstore",
+      "visibility": "private",
+      "branch": "main",
+      "commit": "0856e77689580957598941fbd9cfcb5860653ffa",
+      "tree": "4077fe5a21b341d806cb02e43d91fc021e5a51f3",
+      "upstream_base": "19cbe8c329c57b53814d199326e114434d39258e",
+      "verified_at": "2026-12-23T16:54:10+08:00",
+      "history_count": 197,
+      "patch_sha256": "25eaee7a4fa69bf52fc000747a92a063023fd77caaf1d0f04a3f04f6ef6d3d33",
+      "files": 2,
+      "insertions": 52,
+      "deletions": 3
+    }
   }
 }
