@@ -1,4 +1,12 @@
 {
+  "current_recovery": {
+    "branch": "codex/native-lake-clean",
+    "repository": "qiumingcheng/openGauss-server",
+    "source": ".worktrees/native-lake-clean/",
+    "version_index": "AGENTS.md §0.2",
+    "release_record": "native_lake_clean_dstore_publication",
+    "note": "跨工作区接续按版本索引选择正式分支。顶层 branch 和历史回执中的分支保留发布当时的取值。"
+  },
   "date": "2026-11-21",
   "repository": "qiumingcheng/openGauss-server",
   "branch": "codex/migrate-native-lake",
@@ -8812,6 +8820,40 @@
       "files": 2,
       "insertions": 52,
       "deletions": 3
+    }
+  },
+  "native_lake_clean_dstore_publication": {
+    "date": "2026-12-23",
+    "verified_at": "2026-12-23T17:01:36+08:00",
+    "product": {
+      "repository": "qiumingcheng/openGauss-server",
+      "branch": "codex/native-lake-clean",
+      "previous_remote_tip": "a602a8ccc6bcb2f2e0000a0d08a673be8ee73975",
+      "commits": [
+        "b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e"
+      ],
+      "verified_remote_tip": "b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e",
+      "tree": "3d6250bf9dbac7441c2cd6dc65bc4a3a9302de44",
+      "url": "https://github.com/qiumingcheng/openGauss-server/commit/b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e",
+      "push": "fast-forward",
+      "files": 35,
+      "insertions": 2642,
+      "deletions": 13
+    },
+    "workspace": {
+      "product_directory_relative_to_cpp": ".worktrees/native-lake-clean/",
+      "official_lake_branch": "codex/native-lake-clean"
+    },
+    "validation": {
+      "source_branch": "codex/migrate-native-lake",
+      "source_commit": "af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9",
+      "previous_tree": "0cd200303ba4509b5dc9222cfd05519c9b53486d",
+      "source_parent": "773b748a4f9da791faf15c547213c0067c48d0b9",
+      "source_tree": "3d6250bf9dbac7441c2cd6dc65bc4a3a9302de44",
+      "differing_files": 0,
+      "feature_commits": 13,
+      "source_receipt": "native_lake_dstore_publication",
+      "checks": "已比对迁入前后的完整文件树，逐文件核对 35 个变更，检查 Python 语法、空白和补丁反向应用，推送后回读远端。复用相同源码树的既有测试结果，未重跑数据库测试。"
     }
   }
 }

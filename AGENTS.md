@@ -2,14 +2,21 @@
 
 本文件供所有 AI 编码代理（Claude Code、Codex 等）自动加载。`CLAUDE.md` 是本文件的软链，两处内容一致，只维护本文件。
 
+**湖表正式分支（2026-12-23 用户指定，跨工作区生效）**
+
+- 只要用户说“湖表”“数据湖”或“lake 分支”，默认在 [qiumingcheng/openGauss-server 的 `codex/native-lake-clean`](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) 开发、测试、提交和推送。除非用户另行指定，`codex/migrate-native-lake` 仅作历史对照。旧文档、目录名和最近一次提交都不能决定目标分支。
+- 每次接手先查 `git worktree list`、`git branch --show-current` 和 `git status -sb`。优先使用 §0.2 的 `.worktrees/native-lake-clean/`。目录不同时按仓库和分支识别。找不到正式工作树时，在空路径检出远端正式分支，保留现有工作树和本地修改。
+- 推送前按[重建指南](公共文档/工作区维护/Codex云端迁移/跨机器研发工作区重建指南.md#湖表发布前核对)核实仓库、推送地址和当前分支，明确指定目标 `HEAD:refs/heads/codex/native-lake-clean`。推送后回读该远端分支。比较整理前后的代码用两端文件树或 `git diff A B`，不能仅凭提交号不同认定漏推。
+
 **发布硬约束（2026-11-09 最新用户要求）：禁止覆盖远端已有提交或重写已发布历史。禁止 `--force`、`--force-with-lease`、带 `+` 的 refspec 等非快进推送，也不得通过删分支重建或强制更新 API 绕过。后续发布使用新增提交和普通快进 push；每次 push 前先 fetch 核对远端，保留并整合远端改动，先解决冲突并检查合并结果，再推送。冲突未解决或尚有未合并条目时不得 push，不用旧版本替换远端。此前 amend 后覆盖发布的约定已撤销，只保留为历史记录。**
 
-**跨机器接续入口更新：2026-11-23。** 先读本节，再按任务读取相关专题。§2～§7 保留了原 WSL 环境的操作方法与带日期实验记录；其中的历史 HEAD、安装路径、PID、端口占用、“未 push”及测试数字不能直接当作另一台机器或当前远端版本的状态。当前发布版本以 §0.2 为准，后续有新发布时同步更新该表与发布回执。
+**跨机器接续入口更新：2026-12-23。** 先读本节，再按任务读取相关专题。§2～§7 保留了原 WSL 环境的操作方法与带日期实验记录；其中的历史 HEAD、安装路径、PID、端口占用、“未 push”及测试数字不能直接当作另一台机器或当前远端版本的状态。当前发布版本以 §0.2 为准，后续有新发布时同步更新该表与发布回执。
 
 ## 0. 快速导航
 
 | 当前任务 | 先读章节 | 核心入口 |
 |---|---|---|
+| 湖表开发、测试和发布 | 顶部正式分支规则、§0.2 | `qiumingcheng/openGauss-server` 的 `codex/native-lake-clean` |
 | 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | 三份性能主文档、远端直达链接和新环境路径 |
 | 新机器准备工作区、确认仓库和版本 | §0.1～§0.4 | 保持 `cpp/各项目` 布局，按 §0.2 的版本表选择源码 |
 | 继续距离复用、列裁剪、UNION ALL Top-K 下推 | §0.2、§0.4 | `公共文档/UNION_ALL与DiskANN_TopK/` |
@@ -38,7 +45,8 @@ cpp/
 ├── openGauss-server/
 ├── openGauss-vector-filter-p12/
 ├── openGauss-hybrid-recall-consolidate/
-├── opengauss-native-lake/         # 原生湖源码，三方库在 cpp 同级的 binarylibs/
+├── opengauss-native-lake/         # 本机保留的原迁移工作树
+├── .worktrees/native-lake-clean/  # 原生湖正式分支，三方库在 cpp 同级的 binarylibs/
 ├── postgres19/
 ├── pg_orca/
 ├── daft/
@@ -61,7 +69,7 @@ cpp/
 
 ### 0.2 产品仓库、特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列，接续版本已更新到 2026-12-23 的 SQL 0.75 单机 DStore 适配提交。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列。自 2026-12-23 起，原生湖开发、测试及发布默认使用正式分支 `codex/native-lake-clean`，本机工作树为 `.worktrees/native-lake-clean/`。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
@@ -73,14 +81,16 @@ cpp/
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
-| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化、视图原生写入与单机 DStore 适配 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/migrate-native-lake) | `codex/migrate-native-lake` | `af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9` | `opengauss-native-lake/` |
-| DStore 单机适配／实例关闭与 WAL 恢复 | [dstore](https://github.com/qiumingcheng/dstore)（私有） | `main` | `0856e77689580957598941fbd9cfcb5860653ffa` | `.worktrees/opengauss-dstore/dstore/` |
+| 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化、视图原生写入与单机 DStore 适配 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) | `codex/native-lake-clean` | `b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e` | `.worktrees/native-lake-clean/` |
+| DStore 单机适配／实例关闭与 WAL 恢复 | [dstore（私有）](https://github.com/qiumingcheng/dstore) | `main` | `0856e77689580957598941fbd9cfcb5860653ffa` | `.worktrees/opengauss-dstore/dstore/` |
 
-- **2026-12-23 原生湖单机 DStore 适配。** [湖表开发分支提交](https://github.com/qiumingcheng/openGauss-server/commit/af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9) 包含可选行级与存页路径、独立进程源码及测试。普通表和湖表默认存储保持不变。配套 DStore 版本为 `0856e77689`。整理分支仍在 `a602a8ccc6`。见发布回执 `native_lake_dstore_publication`。
+- **2026-12-23 湖表正式分支。** [第 13 个提交](https://github.com/qiumingcheng/openGauss-server/commit/b5e15b81d7dc93ef4c1e893e2f8a90d30c31929e) 在原 12 个整理提交之上补齐 DStore 接入。与迁移分支 `codex/migrate-native-lake` 的 `af6c3daa2` 文件树完全相同。跨分支核对使用 `git diff <旧版本> <新版本>` 或比较树对象，提交号允许不同。见发布回执 `native_lake_clean_dstore_publication`。
 
-- **2026-12-23 DStore 首次发布。** 本地 `codex/integrate-opengauss` 对应 `github/main`，原始仓库 `dstore/` 的 `origin` 仍指向 GitCode。此仓库保存引擎侧改动，配套 openGauss 代码见上方湖表开发分支。见[发布回执](公共文档/工作区维护/Codex云端迁移/原生湖SQL074云端发布回执.json)中 `native_lake_dstore_publication.engine`。
+- **2026-12-23 原生湖单机 DStore 适配（首次推送）。** [原迁移分支提交](https://github.com/qiumingcheng/openGauss-server/commit/af6c3daa2e2d232fd7e7b950dcdf4224f256f3d9) 包含可选行级与存页路径、独立进程源码及测试。普通表和湖表默认存储保持不变。配套 DStore 版本为 `0856e77689`。首次推送时，整理分支在 `a602a8ccc6`。见发布回执 `native_lake_dstore_publication`。
 
-- **2026-12-19 原生湖整理分支，按需检出。** [qiumingcheng/openGauss-server 的 `codex/native-lake-clean`](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) 对应 `a602a8ccc6bcb2f2e0000a0d08a673be8ee73975`，工作树为 `.worktrees/native-lake-clean/`。公共基线 `e273e47a06` 后有 12 个连续提交。第 07 步 `4ea06569cb` 之后的 [5 个提交](https://github.com/qiumingcheng/openGauss-server/compare/4ea06569cb7bf2ff46fb46b8ae9e0606c2a478c5...a602a8ccc6bcb2f2e0000a0d08a673be8ee73975) 用于评审 GV 视图原生写入。默认接续仍使用上表的 `codex/migrate-native-lake`。发布时两个分支的文件树相同，原分支历史保留。见发布回执 `native_lake_clean_publication`。
+- **2026-12-23 DStore 首次发布。** 本地 `codex/integrate-opengauss` 对应 `github/main`，原始仓库 `dstore/` 的 `origin` 仍指向 GitCode。此仓库保存引擎侧改动，配套 openGauss 代码见上方湖表正式分支。见[发布回执](公共文档/工作区维护/Codex云端迁移/原生湖SQL074云端发布回执.json)中 `native_lake_dstore_publication.engine`。
+
+- **2026-12-19 原生湖整理分支首次发布（历史记录）。** [qiumingcheng/openGauss-server 的 `codex/native-lake-clean`](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) 对应 `a602a8ccc6bcb2f2e0000a0d08a673be8ee73975`，工作树为 `.worktrees/native-lake-clean/`。公共基线 `e273e47a06` 后有 12 个连续提交。第 07 步 `4ea06569cb` 之后的 [5 个提交](https://github.com/qiumingcheng/openGauss-server/compare/4ea06569cb7bf2ff46fb46b8ae9e0606c2a478c5...a602a8ccc6bcb2f2e0000a0d08a673be8ee73975) 用于评审 GV 视图原生写入。当时默认接续使用 `codex/migrate-native-lake`，现行分支见上表。发布时两个分支的文件树相同，原分支历史保留。见发布回执 `native_lake_clean_publication`。
 
 - **2026-12-19 原生湖 SQL 0.75 双层视图原生写入。** 产品分支从 `e16cdf3482` 快进至 `773b748a4f`。可选扩展 `og_lake_gv_view` 模拟 GV 双层视图，`enable_native_lake_dml` 默认关闭。开启后支持 INSERT、UPDATE、DELETE 和基础 MERGE，普通查询继续展开视图。隔离 Release 通过 2,818 项检查。实机存储和索引接口仍需验证。见[启用与复测步骤](https://github.com/qiumingcheng/openGauss-server/blob/773b748a4f9da791faf15c547213c0067c48d0b9/integration/opengauss-native-lake/README_MIGRATION.md#sql-075-通过-gv-双层视图写入)和发布回执 `native_lake_gv_view_publication`。
 
@@ -206,7 +216,7 @@ cpp/
 - 仅在用户明确要求停止／取消，或全部约定目标完成且有验收证据时主动结束开发。平台配额、会话或工具造成的强制中断如实记录，不假称仍在后台分析或承诺无限自动续期；恢复运行能力后直接接续。
 - 核心功能及必要Debug正确性优先，商用、最终性能、规模长稳、物理GC、备份/PITR和真实SDK／OGRAC最终验收后置但不删除。继续遵守既有本地开发与发布边界，不能以“持续推进”为由绕过。
 
-完整范围与执行规则见[设计文档§9.10.5](https://github.com/qiumingcheng/openGauss-server/blob/codex/migrate-native-lake/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%AE%9E%E6%96%BD%E8%AE%BE%E8%AE%A1.md#sec-9-10-5)，完成度见其§9.5.2；[问题汇总§16](https://github.com/qiumingcheng/openGauss-server/blob/codex/migrate-native-lake/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E8%AE%BE%E8%AE%A1%E9%97%AE%E9%A2%98%E4%B8%8E%E5%86%B3%E7%AD%96%E6%B1%87%E6%80%BB.md#q-sec-16)同步结论。这里不固化易失效的PID或测试计数。
+完整范围与执行规则见[设计文档§9.10.5](https://github.com/qiumingcheng/openGauss-server/blob/codex/native-lake-clean/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%AE%9E%E6%96%BD%E8%AE%BE%E8%AE%A1.md#sec-9-10-5)，完成度见其§9.5.2；[问题汇总§16](https://github.com/qiumingcheng/openGauss-server/blob/codex/native-lake-clean/%E5%85%AC%E5%85%B1%E6%96%87%E6%A1%A3/openGauss%E5%8E%9F%E7%94%9F%E6%B9%96%E5%AD%98%E5%82%A8/%E8%AE%BE%E8%AE%A1%E9%97%AE%E9%A2%98%E4%B8%8E%E5%86%B3%E7%AD%96%E6%B1%87%E6%80%BB.md#q-sec-16)同步结论。这里不固化易失效的PID或测试计数。
 
 ## 1. 文档类交付物的落盘与目录分层（强制）
 
