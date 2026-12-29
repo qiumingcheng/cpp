@@ -2,6 +2,8 @@
 
 本文件供所有 AI 编码代理（Claude Code、Codex 等）自动加载。`CLAUDE.md` 是本文件的软链，两处内容一致，只维护本文件。
 
+**本机三套性能测试现场长期保留（2026-12-26 用户要求）。** 图多跳（LDBC）、向标融合（Vec-H）、向文融合（BEIR SciFact 对 Milvus，含无过滤和带过滤）的历史结果、端口与复测步骤见[三项性能测试复测入口](公共文档/性能测试/三项性能测试复测入口.md)。新会话查询现状或准备复测时先读该页，执行 `bash /data/qiumc/code/cpp/公共文档/性能测试/检查复测环境.sh --full` 只读核对。清理或重建前保护该页列出的数据库、输入、索引、二进制、依赖和结果。复测用新输出目录，不覆盖原现场。只询问历史结果时无需启动服务。
+
 **湖表正式分支（2026-12-23 用户指定，跨工作区生效）**
 
 - 只要用户说“湖表”“数据湖”或“lake 分支”，默认在 [qiumingcheng/openGauss-server 的 `codex/native-lake-clean`](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) 开发、测试、提交和推送。除非用户另行指定，`codex/migrate-native-lake` 仅作历史对照。旧文档、目录名和最近一次提交都不能决定目标分支。
@@ -17,7 +19,7 @@
 | 当前任务 | 先读章节 | 核心入口 |
 |---|---|---|
 | 湖表开发、测试和发布 | 顶部正式分支规则、§0.2 | `qiumingcheng/openGauss-server` 的 `codex/native-lake-clean` |
-| 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | 三份性能主文档、远端直达链接和新环境路径 |
+| 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | [本机历史结果与复测入口](公共文档/性能测试/三项性能测试复测入口.md)，以及早期报告与新环境路径 |
 | 新机器准备工作区、确认仓库和版本 | §0.1～§0.4 | 保持 `cpp/各项目` 布局，按 §0.2 的版本表选择源码 |
 | 继续距离复用、列裁剪、UNION ALL Top-K 下推 | §0.2、§0.4 | `公共文档/UNION_ALL与DiskANN_TopK/` |
 | 继续向量＋标量过滤融合 | §0.2、§0.4 | `公共文档/openGauss类Oracle向标融合/执行包/` |
@@ -74,15 +76,170 @@ cpp/
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
 | 距离复用＋Top-K 下推＋列裁剪 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-ann-distance-topk-column-pruning` | `533c4bde563f6a221f176bd41d2bffc78223c2a3` | `openGauss-server/` |
-| 向量＋标量过滤融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-vector-scalar-filter` | `b61f756c6e1e8b0a573313dbf2fb5783891c269a` | `openGauss-vector-filter-p12/` |
-| 文本＋向量混合召回 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-hybrid-recall` | `bdda19c2a613c3584ac40099f1e1ae9921d9830f` | `openGauss-hybrid-recall-consolidate/` |
-| 原生多跳图／PG 内核 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-native-graph` | `54b31bef68d6874ae10403c6ef5ff966c93cbe4d` | `.worktrees/pg19-graph-core/postgres19/` |
+| 向量＋标量过滤融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-vector-scalar-filter` | `5b5331fe3f9b9f22ccc6cacb48c9f91e457589f4` | `openGauss-vector-filter-p12/` |
+| 文本＋向量混合召回 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-hybrid-recall` | `0c2c7f24fd3770a1e5f499e15456063a19c22446` | `openGauss-hybrid-recall-consolidate/` |
+| 原生多跳图／PG 内核 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-native-graph` | `5e051f8302c79f6582cb10a63860f6c297e121de` | `.worktrees/pg19-graph-core/postgres19/` |
 | 原生多跳图／AGE 适配 | [age](https://github.com/qiumingcheng/age) | `codex/migrate-pg19-native-graph` | `dc9f36cb93c3687fceef140707cd72303b62934b` | `.worktrees/pg19-graph-core/apache-age-pg19-port/` |
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
 | 原生湖 SQL 0.75／内核、扩展、SDK6、增量表合并、向标融合、读写代价模型、MERGE 全量同步、执行计划明细、默认 GV 布局、下刷优化、视图原生写入、单机 DStore 适配、GV 视图 UStore 支持与湖表快照闪回 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-lake-clean) | `codex/native-lake-clean` | `6c685e3302db896db5cc3d033e1b0f1519f4ee7e` | `.worktrees/native-lake-clean/` |
-| DStore 单机适配／实例关闭与 WAL 恢复 | [dstore（私有）](https://github.com/qiumingcheng/dstore) | `main` | `0856e77689580957598941fbd9cfcb5860653ffa` | `.worktrees/opengauss-dstore/dstore/` |
+| DStore 单机适配与双写恢复开发快照 | [dstore（私有）](https://github.com/qiumingcheng/dstore) | `main` | `c9d76e5a98ac205a53c1a71311ef4b2949049e22` | `.worktrees/opengauss-dstore/dstore/` |
+| 多写研究／oGRAC 7.0.0 与 CMS 共享成员状态 | [oGRAC](https://github.com/qiumingcheng/oGRAC) | `main` | `f8fe9bbb056fb7aea1b81f51b2779e6f489ae693` | `oGRAC/` |
+| 多写研究／共享存储 7.0.0 | [DSS](https://github.com/qiumingcheng/DSS) | `main` | `64241327646438608b88f7482de5b37b61da16b8` | `DSS/` |
+| 多写研究／公共基础库 7.0.0 | [CBB](https://github.com/qiumingcheng/CBB) | `main` | `0181b442b27c6a315998c54e4d53db9a0259d3da` | `CBB/` |
+| 多写研究／DMS 7.0.0 与可选单次连接超时 | [DMS](https://github.com/qiumingcheng/DMS) | `main` | `ed7f9e4b39c966b0ac3b9d6f68dd3acef62eed97` | `DMS/` |
+
+**2026-12-29 15:35 DStore 单机多容器六项收口（`r22d36final` + `bundle36`）。** DStore 个人仓 `github/main` 已普通快进推送并回读至 [`c9d76e5`](https://github.com/qiumingcheng/dstore/commit/c9d76e5a98ac205a53c1a71311ef4b2949049e22)（零 `--force`），包含增量 Delta `View::Load`（222.7×）、精确 64-bit TID 行锁/N-hop 死锁/RC EPQ、32 表 V3 目录与任意 N 表混合恢复、物理 `pg_`/`pl_` 纪元压缩 GC（`dstore-ctl compact`）、小版本滚动升级协商、可插拔 `DstoreFenceOps` 与 HMAC `tcp://` 对等通道。单机多 Docker 边界内六项研发与验证（含三表 9 对象恢复、98.01%/90.30% 压缩 GC、滚动升级、降级单活切回、`writer.reloads=571` 与双 DSS 孤立 `CHUNK` 恢复及 61/61 离线 C++/ASan/UBSan + 173/173 Python 单测）100% 收口；openGauss 源码零改动，因缺多物理主机与真共享块存储断电硬件，完整生产验收仍为 0/6。见[六项研发进度](公共文档/openGauss接入DStore/多写评审/DStore透明多写六项研发进度-20261229.md)与[双容器验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#12-月-29-日-1535-最终合入包-r22d36final-单机多容器全量收口与五项端到端实测)。
+
+**2026-12-27 17:08 双 DSS 和 CMS 多资源接入。** 个人仓 `main` 已分别快进至 [DStore d06bebd](https://github.com/qiumingcheng/dstore/commit/d06bebd3597088b9743f90cde7d8b68c491f3330) 和 [oGRAC f8fe9bbb](https://github.com/qiumingcheng/oGRAC/commit/f8fe9bbb056fb7aea1b81f51b2779e6f489ae693)，均回读通过。DStore 覆盖双实例启动、混合事务故障重开、SQL 停机加卷和存储主服务切换。oGRAC 修正本机注册不同资源时的 UDS 响应路由。见[验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+**2026-12-27 17:27 双 DSS 准入和恢复校验。** DStore 个人仓 `main` 已快进至 [81cd3a1](https://github.com/qiumingcheng/dstore/commit/81cd3a1242e3008efe1561e869b2b67cd43ec18c)，回读提交与树对象一致。增加原生恢复投票时的目标表即时排他、两端完整日志位置核验、客户端身份及角色复查。双向强停 DSS 切主后旧客户端拒写，进程重启后写入并由重新加入的一端读回。使用同机隔离客户端和测试锁，未验证真实设备的旧请求隔离。双资源桥和后续接管编排另行记录。
+
+- **2026-12-28 16:56 恢复投票、快照复用和序列归属。** DStore 个人仓 `main` 已快进并回读至 [a19bbac](https://github.com/qiumingcheng/dstore/commit/a19bbac1de5bd2a0d2efc11ba7fbe74265809f68)。G5 归档中断后重新投票，G7 冷开核对 12 行。四连接 4,096 笔提交实测 53.811 TPS，P99 为 150.470 毫秒。双端均拒绝未登记的列归属序列。openGauss 未修改，完整生产验收仍为 0/6。见[实测与回放](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#12-月-28-日恢复投票并发快照和序列归属)。
+
+- **2026-12-28 16:04 双容器四连接并发。** DStore 个人仓 `main` 已快进并回读至 [a2f4172](https://github.com/qiumingcheng/dstore/commit/a2f4172db79420ece30ab990483779d8797100ad)。只调整测试环境和验收脚本。4,096 笔写入中 69 笔由测试客户端确认回滚后各重试一次，冷启动双端均为 15,102 行，CMS 正常停机。后段降速待查，未通过生产验收。openGauss 未改。见[实测记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#12-月-28-日-1604-四连接并发提交与冷启动)。
+
+- **2026-12-28 15:27 写锁截止、大清单与策略并发。** DStore 个人仓 `main` 已快进并回读至 [04c9629](https://github.com/qiumingcheng/dstore/commit/04c96294038621b4bafd796b27d63bbb6c4f53bf)。`f2c3818` 拒绝准备阶段迟到的 X 授权，`4b44a99` 用分批位图验证大于 16 MiB 的正常关库清单。专用库的策略目录共享锁会阻止该库所有策略变更。双端 12 条策略 DDL 被拒，跨端事务和索引查询通过。同机双容器 G5 归档中断、恢复和 G7 冷重开通过，仍未达到生产验收。openGauss 零改动。见[验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-28 15:14 双表恢复后再开放监听、目录准入与内存不足处理。** DStore 个人仓 `main` 已普通快进并回读到 [1ec0405](https://github.com/qiumingcheng/dstore/commit/1ec0405b4928a7afdb4ea6ce5a64749cbad8eae0)。`64d718f` 修复归档中断时 A 提前监听，`2f6d626` 支持大记录分块传输，`ccfdf4d` 在准入与恢复时拒绝未登记的行安全策略和开启标志。两端 G5 归档中断、重新投票、恢复双写和 G7 冷启动通过，仍为同机双容器、预登记双表测试，未通过生产验收。openGauss 零改动。见[验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-28 双写恢复中断和行锁超时。** DStore 个人仓 `main` 已快进并回读至 [85a4d1f](https://github.com/qiumingcheng/dstore/commit/85a4d1f2805480f99e42bbb3cd2ed56086ac0fe6)。在同机双容器中复核预登记双表 G5 恢复、归档中断、重投和 G7 冷启动，行锁超时后释放迟到的授权。归档中断时两个管理进程都未放行业务，A 的内部端点曾提前监听。该版本不能用于生产准入。见[实测记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-28 DStore 事务提交中途失去双端目录授权。** 个人仓 `main` 已快进至 `ee8d9f9` 并回读。`6b616ea` 在独立测试程序调用原始 Prepare 前等待，双端撤权后原提交被拒，实测 142 项单测、42 项错误证据检查。`ee8d9f9` 仅增加固定 G5 场景的 C++ 离线审计及测试。未核实原私盘的 WAL、回滚和事务槽，不能据此重开。产品及 openGauss 源码未改。
+
+- **2026-12-28 DStore 旧会话提交拒绝。** 测试提交 `e9c31c3` 已普通快进推送至个人仓 `main` 并回读。双端管理进程停调期间，A 原连接更新、B 原连接提交两表混合事务均返回 58030。B 两次原 SQL 查询都明确未提交，DSS 仍为 G5，保留本地决议和在途标记。未覆盖任意提交竞态、真实电源故障、设备隔离或独立主机。
+
+- **2026-12-28 DStore 双端管理进程同时暂停试验。** 测试提交 `0f4577d` 已快进推送并回读。两端管理进程仍停止，原 SQL、worker 和 CMS 客户端身份不变，两端守卫分别过期，A 原连接写入被拒。保留 B 未决标记。仅同机容器故障模拟。
+
+- **2026-12-28 DStore 双端管理进程失联保护。** 个人仓 `main` 从 `512f3c6` 快进至 `260336b` 并已回读。受管写阶段两端逐轮核对，守卫空闲检查不再独立续租。暂停 A 管理进程后，原 SQL 连接更新被拒，B 退出。双表恢复与冷开复测、守卫暂停及管理进程暂停三组归档回放通过。使用同机双容器临时内存卷，未验收异机设备断写或掉电恢复。openGauss 未改。
+
+- **2026-12-28 DStore 受管守护进程卡住时拒绝写入。** 个人仓 `main` 从 `bb49773` 快进至 `512f3c6` 并已回读。同机双容器运行时暂停 A 的目录守护进程，两端关闭旧会话，四份 DSS 数据一致，B 保留未决标记。仍需覆盖提交边界、异机仲裁与设备隔离。openGauss 未改。
+
+- **2026-12-28 DStore 受管进程失联保护。** 个人仓 `main` 普通快进至 `bb49773` 并回读。管理进程遇错先通知对端，再回收本地进程。双表混合写在提交前终止 A 守护进程，两端关闭、三流逐字节相同，B 保留在途标记并拒绝重开。31 组归档回放、139 项单测通过。仅同机双容器，事务结果仍未知，未验证设备级隔离。openGauss 零改动。
+
+- **2026-12-28 DStore 无业务会话的自动恢复。** `github/main` 从 `ed12bcc` 快进到 `10074e4` 后回读一致。显式 `catalog-recover-open` 从原事务确认为未提交的双表场景开始，双方完成只读复核、排空旧进程、重新验证和重开。恢复期间不需外部发送 G、D、Q。双容器和冷启动、26 组回放、137 项单测、普通及 ASan/UBSan 管理进程测试各 229 项通过。[验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-28 DStore 双表恢复后自动重开。** `github/main` 从 `9dab559` 快进到 `ed12bcc` 并回读一致。新模式 `catalog-auto-rejoin` 用两端管理进程和 worker 的新授权代替第二次人工放行。两轮同机双容器实测、25 组回放、135 项单测通过，普通及 ASan/UBSan 管理进程测试各 200 项。openGauss 未修改。[验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-28 DStore 双表恢复中断。** `github/main` 从 `61c6b68` 快进到 `9dab559` 并回读一致。C++ 管理进程核对七种恢复阶段。双容器实测在成员替换后中断，从已安装阶段接续并冷启动，24 组归档回放和 131 项单测通过。openGauss 未改。详见[验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-28 混合事务恢复中断验证。** DStore `github/main` 快进至 `61c6b68`，远端回读一致。双表更新、删除和插入被拒后，B 在撤销成员文件替换前退出，原 192 字节候选文件成功安装，后续独立提交和冷重启通过。23 组回放与 128 项脚本单测通过。
+
+- **2026-12-28 混合事务撤权后恢复。** DStore `github/main` 快进至 `3c76527` 并回读一致。实测 G4 冷重开后 B 首笔跨表更新、删除、插入在第一次 DSS 追加前失去授权，原 SQL 未提交。恢复验证两个旧键、五个撤销槽、三页及日志位置，后续独立事务和冷启动成功。旧双插入中断恢复复测通过。22 组回放及 127 项脚本单测通过，未覆盖不确定提交。
+
+- **2026-12-28 双表接管后混合读写测试。** DStore `github/main` 快进至 `f2d4841` 并回读一致。双容器重开后完成 16 轮跨表更新、删除、插入，提交与回滚各 16 次，每次均验证另一端的旧快照和双端索引、行号。21 组回放与 121 项单测通过。本次仅增加验证代码，未覆盖混合事务提交中途故障。
+
+- **2026-12-28 故障后恢复双写。** DStore `github/main` 快进并回读至 `e7a74cb`。C++ `catalog-rejoin` 管理两轮 SQL、目录守卫与 worker，启动新写入进程前绑定已复核的成员文件和日志位置。双容器实测 epoch 10→14，重试后冷启动核对 8 行和 4 个索引。两台容器共用一台物理机，尚未做生产准入。
+
+- **2026-12-28 双端恢复完成回执。** DStore `github/main` 已快进并回读到 `88445e8`。双端核对内核 96 字节关闭回执、进程身份和日志位置，普通恢复、二次中断均通过。固定版本回放 18 组，仍限同机双容器指定事务。
+
+- **2026-12-28 受限双表只读恢复。** DStore `github/main` 快进并回读到 `15dacd4`。C++ `catalog-recheck` 已通过故障撤权和恢复中再次中断两轮实测，恢复阶段两端试写均未提交，重试后冷启动核对共 8 行。两张预登记表各插入一行的撤销场景，不代表任意事务或跨机接管。
+
+- **2026-12-28 双表 SQL 托管。** DStore `github/main` 快进至 `13130fc` 并回读。双容器 G5 重开由 C++ owner 启停两端 SQL、目录守卫和 worker，A、B 各跨表提交一笔，G7 共 12 行、4 个索引一致。离线回放 16 组。仅覆盖已登记的两张表和干净重开。
+
+- **2026-12-28 双表回滚中再次退出。** DStore `main` 快进并回读到 [d886bfc](https://github.com/qiumingcheng/dstore/commit/d886bfc270ef5ac2a8aa116ad91fa919a077c071)。仅在测试 worker 的成员文件改名前退出，A、B 均未开放业务端口。双端重启核对原 192 字节回滚记录，按原键重提、再冷启动，两端 G5 数据页、日志和清单逐字节一致。15 组回放通过。
+
+- **2026-12-28 双表拒写回滚后冷重启。** DStore `main` 快进回读至 [a493ce5](https://github.com/qiumingcheng/dstore/commit/a493ce51b5eebe326212b088def0c6d96921aa45)。`1b20814` 保存并核对原有回滚页和新页，`88a8178` 在两容器实测 G4 撤权、只读恢复、重提到 G5、再次冷重启，`a493ce5` 接入守卫票据与续租专项。14 组回放通过。只覆盖未发布、每表单行 INSERT 等规定条件，完整生产验收待完成。
+
+- **2026-12-28 双表撤权故障实测。** DStore `main` 已快进并回读至 [cf7bbd4](https://github.com/qiumingcheng/dstore/commit/cf7bbd4b46c7e129b59573025383ff579fc0316b)。同机双容器 G4 撤掉 A 的目录守卫后，A 更新和 B 双表提交均失败，两端原 SQL 实例都确认未提交。B 的决议和写入标记仍保留，未验证自动接管。104 项单测和 13 组回放通过。
+
+- **2026-12-27 双表决议实测。** DStore `main` 已快进并回读至 `01379c922eb3ae973d0d032f6ad1b1d607a1f6c3`。测试记录了两端三笔原始决议，逐笔核对 SQL 提交状态、操作、堆与索引。工具为离线验证用途，尚未授权自动重放。
+
+- **2026-12-27 双表投影预检与冷重开。** `cfbf7a6151d61dc866bb2368aae60e577e47a0c5` 已快进并回读。两个 SQL 端点在不支持的 NULL 行失败后继续读写，B 撤销此前两条写入。双表干净重开先核对共享页和本地 MVCC 行。未实现未决双表事务重放。
+
+- **2026-12-27 DStore 双表双写与重启。** `f26da8e` 接入带见证的双表目录、分表唯一键锁与 DSS 清单，`9101784` 补充双容器 SQL 和离线核验。已普通快进至 `main` 并回读一致。两表各 4 行、单表 11,005 行，均为同机隔离容器实测，双表不支持故障恢复。
+
+- **2026-12-27 DStore 多写连续故障核验。** DStore `main` 普通快进至 `f5e6123a68fa40281288d7a2f62adec7bda71d98` 并回读一致。修正 B 担任 DMS 重组主节点失联后 A 清理 B 的日志校验。单表双容器先前的 11 组证据回放通过，新增两组验收脚本测试。
+
+- **2026-12-27 23:26 DStore C++ 私有 SQL 启停。** `github/main` 从 `5af0f23` 快进至 `b8b1458`，已回读。新镜像内的 `owner catalog-serve` 双端启动私有 SQL、守卫和 worker，G9 至 G11 的两次提交均可互查，写入排空和进程退出正常。93 项单测和 11 组归档复核通过。openGauss 无改动，业务入口仍需独立管控。
+
+- **2026-12-27 23:23 DStore 在加锁前核验事务内索引键。** `github/main` 从 `295842f` 快进至 `5af0f23`，已回读。按行号定位本行投影，核验索引、键值和唯一标志。普通版与 ASan/UBSan 各 3 组，真实页样本 7 项，双容器同时申请交叉唯一键通过。生产多表登记和恢复仍未完成。
+
+- **2026-12-27 23:17 DStore 正常双写的 C++ 启停。** `github/main` 从 `6edc3d5` 快进至 `295842f`，已回读。两个 `owner catalog-open` 共同启动和排空 worker，DSS 与 CMS 三轮进程和访问记录核对通过，最终 11,005 行。普通版和 ASan/UBSan 各 19 组，离线单测 91 项、归档回放 11 组通过。SQL 启动与业务入口仍由测试控制器管控，openGauss 无改动。
+
+- **2026-12-27 23:10 DStore 校验调度暂停期间的租约过期。** `github/main` 从 `04d6172` 快进至 `6edc3d5` 并已回读。旧版前台线程跨越过期时刻可能误放行一次。修复后普通版和 ASan/UBSan 均拒绝，合法续期通过。重编后双容器连续故障 162.64 秒通过，openGauss 无改动。
+
+- **2026-12-27 23:04 DStore 守卫延迟发放首份租约。** `github/main` 从 `813aaba` 快进至 `04d6172`，已回读。B 延后 4.27 秒就绪、持锁 SQL 失联后只读恢复再中断分别实测通过。80 个单测、11 组归档回放通过。openGauss 无改动。
+
+- **2026-12-27 22:59 DStore 双容器连续故障复测。** `github/main` 从 `d8541c6` 快进至 `813aaba`，回读一致。持锁 SQL 断连后，接管方在只读恢复时再次退出。两轮恢复中的 4 次写入均被拒绝，恢复双写后两端均为 11,005 行。仅增加测试和校验，openGauss 无改动。
+
+- **2026-12-27 22:44 持锁 SQL 断连撤权。** DStore `github/main` 快进到 [d8541c6](https://github.com/qiumingcheng/dstore/commit/d8541c60d59c038382c27fa121eb9877017970ea) 后已回读。守卫在空闲等待期间监听本机 SQL 连接。双容器实测 A 的守卫连接断开，两条原业务连接均无法提交，三个 DSS 流前后校验一致。73 个单测、11 组记录回放通过。尚无跨机存储隔离结论。
+
+- **2026-12-27 22:33 DStore 组件包镜像与恢复复核。** `github/main` 快进到 [ae6fd06](https://github.com/qiumingcheng/dstore/commit/ae6fd06a96e1b844b36a579a953613f6ff833462) 并回读。清理恢复记录时中断，重新写入后两端 SQL 和 worker 冷重启，11,005 行及双索引通过。DSS 未重启。
+
+- **2026-12-27 22:25 双端启动核对构建号。** DStore `github/main` 快进到 [5b5869b](https://github.com/qiumingcheng/dstore/commit/5b5869b80b1f58e708acd956cfc265743ecfcf42) 并回读。双容器两次启动的四份回执一致，死锁后重启核对 11,003 行和两个索引。仅配对适配器启用，仍依赖同机租约，未改 openGauss。
+
+- **2026-12-27 22:15 DStore 双容器依赖打包。** `222ccad` 普通快进已回读。新包仅为本机双节点部署试验，7 个运行文件支持迁移和清单校验。双端使用新镜像，69 个单测、死锁与 G9 重启 11,003 行一致。旧 DMS、旧 CMS 组件和不匹配的旧镜像均拒绝。
+
+- **2026-12-27 22:09 DStore 唯一键等待边界。** `9f2ee8d` 推送并回读。双容器 ll237、ll238 和 ll239 验证反向等待、同时发起和临近 2 秒超时。共 68 个单测、10 组回放通过。变更在 DStore 测试适配器和验收流程，openGauss 未变。
+
+- **2026-12-27 22:01 DStore 目录租约与唯一键死锁联验。** `b8182f3` 快进推送并回读通过。双容器 ll235 两端持有不同唯一键并交叉申请，B 被选中回滚，A 获授，冷重开 11,003 行一致。ll236 验证只读重验中断后双写至 11,005 行。DMS 适配器位于 DStore 测试树，SQL 仍返回通用 `58030`，未改 openGauss。
+
+- **2026-12-27 21:53 DStore 恢复中断回归。** `076579e` 已快进推送至个人仓 main 并回读。ll234 双容器中断 B 的成员记录改名，验证双端重新投票、拒写和恢复后 11,005 行一致。67 个单测及六组历史与本次记录回放通过。仍为同机试验，生产准入未通过。
+
+- **2026-12-27 21:47 DStore 撤销目录安装前中断。** `main` 快进到 `2e2de9f`，远端另行回读与本地一致。只接受完整且与原回执逐页匹配的临时成员文件，普通开库继续拒绝。恢复授权首帧 V2 增加阶段 6。普通与 ASan/UBSan 均已验证七种状态、57 个拒绝用例。
+
+- **2026-12-27 21:38 DStore 恢复后冷启动验证。** `main` 快进并回读 `cc841e1`。ll232 从 G11 重新启动两端 SQL 和 DStore 进程，逐行、逐页及两索引核验通过。DSS 同一生命周期，未做整机断电。
+
+- **2026-12-27 21:32 DStore 双端排空后清理中断。** `main` 快进并回读 `acc17a7`。ll231 在删除最后回执之前中断 B，重开后新的 SQL 后端重投票，恢复双写并核对 11,005 行。恢复首帧升级到 V2，配套工具和存储进程需一起更换。普通租约 V1 不变。
+
+- **2026-12-27 21:25 DStore 恢复中断后重新核验。** `main` 已快进并回读 `23b84b0`。同机双容器 ll230 在只读核验中中断 B 后重新投票，四次拒写，恢复双端提交后 11,005 行一致。未改 openGauss，生产验收未完成。
+
+- **2026-12-27 21:13 双端拒写与重新开放。** DStore 个人仓 main 快进 `e962ef0` → `603c3e9`，远端回读一致。ll229 通过双端 READ WRITE 插入拦截、原 11,003 行核对及两端恢复写入。四组归档回放共 8.70 秒。见[现场及范围](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-27 21:10 恢复准入与双写。** DStore 个人仓 main 快进 `d5df7d8` → `e962ef0`，远端回读一致。ll228 实测经双端只读核验，B、A 依次提交后两端 11,005 行。try92_interrupted 在另一条接管路径复测中断和恢复，独立回放确认只发布一次。限定场景，未完成生产验收。
+
+- **2026-12-27 20:58 首次写盘前拒绝与回滚证明。** DStore 个人仓 main 快进 `5b9e280` → `d5df7d8`，远端回读一致。try91_1 验证 B 的原 SQL 票、原决议和两页回滚记录。未允许故障后写入。openGauss 未改。
+
+- **2026-12-27 20:52 目录守护退出及 CMS 观察验收。** DStore 个人仓 main 普通快进 `6089aea` → `5b9e280`，远端回读一致。ll227 确认守护退出后两笔 SQL 均未提交，三条 DSS 流保持不变，未恢复写入。try90_2 在另一个故障场景中通过恢复中再次中断后的重试。改动仅涉及测试和验证。见[本地验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。
+
+- **2026-12-27 20:35 DStore 目录守护与二次宕机复测。** `github/main` 由 `36fd945` 经 `39d98b2`、`879a218` 快进至 `6089aea`，已核实远端提交和文件树。可选正常双节点开库要求两个实例先持有目录锁，各自向本机 DStore 续约。`try90_1` 通过 11,003 行重开与两端缺租约拒绝。恢复套件 `ll223` 通过写后再宕机，`ll225` 同版本复测缺少停止回执，保留失败。守护模式尚不能用于见证恢复投票。openGauss 无本次改动，生产验收仍未通过。
+
+- **2026-12-27 20:05 DStore 已提交日志的二次恢复。** `github/main` 从 `2f84879` 经 `5b0fdbd` 快进至 `36fd945`，已核对远端提交及树。ll220 复核双方拒绝错误的 B 回滚校验值。ll221 的 A 在 G10 COMMIT 已持久化、未确认前退出。双端重启后只完成收尾，G12 冷启核对 11,005 行。该轮使用独立测试编排，见[恢复二次中断](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#2005-恢复中再次退出)。
+
+- **2026-12-27 19:55 DStore 双端回滚校验与恢复。** `github/main` 从 `8231e96` 正常快进到 `2f84879`，远端提交和树回读一致。ll218 验证失去授权后 B 核对两页和已落盘 WAL，双方 DMS 确认后 A 完成 G10，恢复 B 插入、A 更新，冷启 G12 双端 11,005 行相同。见[双端核验与排空](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#1955-提交前的双端确认)。
+
+- **2026-12-27 19:38 DStore 回滚凭据封存。** `github/main` 从 `dc559eb` 快进至 `8231e96`，远端提交和树已回读。ll214 双容器在 B 端明确回滚后失去见证，封存两页凭据，原标记保存，原会话四次写入及双端普通重开均被拒绝。此版本没有凭据恢复入口。见[复核记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#1938-节点-b-的回滚凭据)。
+
+- **2026-12-27 19:25 双见证恢复必须紧接原写入边界。** DStore `github/main` 从 `73c9cfd` 快进到 `dc559eb`，远端提交及文件树回读一致。日志测试 22 组通过，ll211 双容器验证 G10 恢复、G11 插入、G12 跨节点更新和两端冷重开，均为 11,005 行。
+
+- **2026-12-27 19:21 DStore 增加关机时单成员重组的单独复核。** `github/main` 由 `1796538` 快进至 `73c9cfd`，远端回读一致。ll208 和 ll210 通过原复核。ll209 在旧授权失效后观测到 v22 成员变更，原判失败，另按 `--peer-departure` 路径严格复核通过。
+
+- **2026-12-27 19:16 DStore 恢复后连续跨节点提交与重开。** `github/main` 由 `e93dd91` 快进至 `1796538`，远端回读一致。双容器 ll208 在两端冷启动确认原 G10 后，B 插入并提交，A 更新同一行并提交。再次重开，双方校验 11,005 行、两索引和相同物理位置。限于同机共享文件和指定故障点。
+
+- **2026-12-27 19:11 DStore 双见证已提交单笔恢复。** `github/main` 由 `9253510` 快进至 `e93dd91`，远端回读一致。新增配对投票、待决位置和页尾精确校验以及提交确认前复核。ll206、ll207 各只追加一次 COMMIT，两端堆表及双索引同为 11,004 行。另行保留测试驱动。
+
+- **2026-12-27 18:59 DStore 双 DSS 原卷重启。** `github/main` 由 `3c524b3` 快进至 `9253510`，远端回读一致。双容器 ll204 验证重新授权及未决 PREPARE 保留，ll205 的关机成员事件未通过严格复核。未据此认定已恢复写入。
+
+- **2026-12-27 18:52 DStore 只读判定与 SQL 提交后失联。** `github/main` 由 `5666b4c` 正常快进至 `3c524b3`，远端回读一致。双容器分别复核回滚及已提交两种决议，两个版本各 2 组。停止原 SQL 与两个 worker 后，仅重新打开原 SQL 目录，C++ `vote-witness` 核对事务状态，不清除标记、不启动 worker。共享日志的 G10 仍为 PREPARE。详见[原 SQL 重启审计](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#1852-原-sql-重启审计)。
+
+- **2026-12-27 18:38 DStore 首次分配与事务结果回查。** `github/main` 从 `57ee2a6` 快进至 `5666b4c`，远端提交与树已回读。首次创建时 B 在锁外等待 G0 通知，A 注入 2.6 秒延时的双容器用例通过。失去 DSS 注册后原 SQL 会话各自核实故障事务已回滚，双端已提交对照仍为真。见[测试明细](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#1838-在途写入失联与第一次分配)。
+
+- **2026-12-27 18:29 DStore 见证失联与在途事务。** `github/main` 从 `bb5c74a` 快进到 `57ee2a6` 并回读核对。两个 Docker 节点在唯一键等锁期间失去 DSS 注册，持有者提交、等待者写入及后续四次写均被拒绝，共享页、日志和清单校验值未变。A 原始事务记录和两端写入期标记保留，普通重开被拒。离线普通及 ASan/UBSan 各 58/58。尚未证明此状态能自动接管或异机设备隔离。
+
+- **2026-12-27 18:12 DStore 唯一键互等与 SQL 准入。** `github/main` 普通快进到 `bb5c74a` 并回读一致。ll185 实测两节点、两个唯一键相互等待时确认等待环、B 完整回滚、原连接继续提交，重开双端各 11,003 行。SQL 仍沿用现有错误 58030。`cat16` 在受控私有入口验收旧连接排除，`cat17`、`cat18` 回归通过。
+
+- **2026-12-27 18:00 DStore 双端停写检查点。** `github/main` 普通快进至 `2a2b37d` 并回读一致。ll180 和 ll181 在同机双容器下核验见证策略持久化、降级拒绝、登记丢失后两端拒写、保留写入期标记。旧协议与见证协议不混用。仅覆盖测试适配器和这个有界工作负载，异机共享设备与自动恢复尚未验收。
+
+- **2026-12-27 17:47 DStore 多写检查点。** `github/main` 普通快进至 `6cc352b`，回读一致。接管程序与独写 worker 在进程替换前后保持退出节点的存储目录锁。实测 ll174 回滚与 ll175 提交后分别恢复到 11,004 和 11,005 行。该锁仅在本机文件系统生效，跨机写隔离仍待验收。
+
+- **2026-12-27 16:23 双成员正常停机。** DStore 个人仓 `main` 从 `be26123` 快进至 [cad8d83](https://github.com/qiumingcheng/dstore/commit/cad8d8308e8cb63a866748c37464e7aebb86b961)，已回读核对。配套使用同提交的 DMS 适配库。同机两个成员停机时双向核验完整日志位置，独写沿用原接口。见[接管与回切记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md#1623-停机时核验两端完整日志位置)。
+
+- **2026-12-27 16:16 恢复确认后再次宕机。** DStore 个人仓 `main` 从 `089790f` 快进至 [be26123](https://github.com/qiumingcheng/dstore/commit/be26123339ed3538e70897c727d5a29b5a2b2bc9)，提交和文件树回读一致。release69v2 在同机双容器通过提交和回滚两个场景。封存票据必须仍对应日志末尾。保留跨机和存储端隔离验收要求。
+
+- **2026-12-27 16:02 多写三仓开发备份。** 个人仓 `github/main` 均已正常快进，回读提交与树对象通过。DStore 的 [双容器基线](https://github.com/qiumingcheng/dstore/commit/b081742b6e30171afbd6a3838692a9a5ea4d7f07)后分开保存了 DMS 重组离线核验和未完成的恢复凭证封存。openGauss、DSS、CBB 未推送。单机适配的原始复测点为 DStore `0856e77689`。参见[多写验收记录](公共文档/openGauss接入DStore/多写评审/DStore双容器与接管验收-20261227.md)。生产验收仍未完成。
+
+- **2026-12-26 多写研究四仓首次发布。** 四个 GitHub 个人仓的 `main` 均已回读，与本地 `7.0.0` 一致。本机保留 GitCode 的 `origin`，个人仓远端名为 `github`。见[发布回执](公共文档/openGauss接入DStore/oGRAC多写源码索引.md#个人仓发布回执)。
+
+- **2026-12-26 PG19 图多跳增强发布回执。** `qiumingcheng/postgres` 的 `codex/migrate-pg19-native-graph` 从 `abb67dfb25` 快进至 [5e051f8302](https://github.com/qiumingcheng/postgres/commit/5e051f8302c79f6582cb10a63860f6c297e121de)。依次提交 [c1f24eb55f](https://github.com/qiumingcheng/postgres/commit/c1f24eb55f27ae548838c3e73cb9c4ffdbdb25ee) 有界 IDP、双端会合与路径能力，[f3da609248](https://github.com/qiumingcheng/postgres/commit/f3da60924850c1568c669593ba8443d91daacbe8) 去重终点计数修复，[5e051f8302](https://github.com/qiumingcheng/postgres/commit/5e051f8302c79f6582cb10a63860f6c297e121de) 双端中点投影优化。远端和本地提交一致，59 个源码及测试文件与三段实测补丁一致。发布时离线核验既有图模块 38 项、PG 回归 245 项、小图专项 42 项和 SF10 的 71 组输入。系统目录版本已变化，原测试数据目录使用原配程序，复测见[入口](公共文档/性能测试/三项性能测试复测入口.md#图多跳)。AGE 分支未变。
+
+- **2026-12-26 向文融合 trial16 发布回执。** `codex/migrate-hybrid-recall` 已从 `d583b9596` 快进至 [0c2c7f24f](https://github.com/qiumingcheng/openGauss-server/commit/0c2c7f24fd3770a1e5f499e15456063a19c22446)，远端回读通过。8 个源文件与实测补丁逐字节一致。既有 Release 回归 5/5，规模测试 110,400 次。百万行下未确认稳定提速，保留原有 BM25 写后回滚报错的复现记录。见[工程验证](公共文档/两路召回对比Milvus/向文融合trial16正确性稳定性与规模验证-20261226.md)。
+
+- **2026-12-26 图多跳、向标融合和向文融合发布回执。** 三个特性分支均已快进推送并回读核对。下列测试对应各自的特性分支，AGE 和原生湖未改动。
+  - [图多跳](https://github.com/qiumingcheng/postgres/commit/abb67dfb25478d227317c3d4be73ef849e9dc2c2) 从 `54b31bef68` 更新到 `abb67dfb25`，优化固定跳数的 B-tree 终点查询。发布时核对了实测补丁和既有的图模块 32 项、内核 245 项、隔离测试 130 项通过记录。
+  - [向标融合](https://github.com/qiumingcheng/openGauss-server/commit/5b5331fe3f9b9f22ccc6cacb48c9f91e457589f4) 从 `b61f756c6e` 更新到 `5b5331fe3f`，优化 DiskANN 导航和 AUTO 模式下的补搜。独立差分测试普通版和 ASan/UBSan 版各通过 830 项。
+  - [向文融合](https://github.com/qiumingcheng/openGauss-server/commit/d583b9596bd612f9c11699659701ec207bf4e28a) 从 `bdda19c2a6` 更新到 `d583b9596b`，优化 BM25、HNSW 与带过滤的 RRF。隔离实例 5 项回归通过，SciFact 三档过滤共 900 次查询的 Top 10 与实测版本逐项一致。复测使用有效的非零向量。另测发现预编译语句绑定 NULL 或零向量时，精确排序与 HNSW 的返回结果可能不同。
 
 - **2026-12-23 DStore 湖表闪回。** [第 15 个提交](https://github.com/qiumingcheng/openGauss-server/commit/6c685e3302db896db5cc3d033e1b0f1519f4ee7e) 新增可选扩展 `og_lake_gv_flashback`。原生 GV 湖表和兼容视图可按快照号或时间查询、恢复已发布的整表快照。恢复会替换当前未下刷的变更。DStore 行级和存页路径各通过 166 项检查。见发布回执 `native_lake_clean_flashback_publication`。
 
@@ -194,9 +351,11 @@ cpp/
 
 本轮修复仅涉及测试准备和说明：当前内核拒绝空 `listen_addresses`，README改为本机回环监听；Oracle 5万条向量建索引超过固定5分钟，新增仅作用于fixture的可配置超时，默认仍300000毫秒，本机显式1800000。核心用例超时、断言、固定输入/预期及产品内核均未修改。Release二进制构建于 `48772c4eb`，与最终提交的产品源码无差异；两次前置失败均已记录，第三次完整运行通过，修复已普通快进push，无历史重写。
 
-### 0.8 三项性能报告快速定位（2026-11-09 核对）
+### 0.8 三项性能报告快速定位（2026-12-26 更新）
 
-查询“最后性能报告”“测试场景简表”或准备性能汇报时，优先读取下表。原完整工作区的三份正文位于各自 `公共文档/` 主题路径；精简新环境从对应产品仓取得，按下列工作区相对路径定位。远端链接固定到已核对的提交，三份正文均与原工作区文件内容一致；不要求在 cpp 外层再复制报告。
+本机优先读取[三项性能测试复测入口](公共文档/性能测试/三项性能测试复测入口.md)和[性能总览](公共文档/性能测试/向标融合、图多跳与向文融合性能测试报告-20261226.md)。前者索引三套环境、四组场景，含向文融合带过滤测试。跨工作区时可从 `/data/qiumc/code/cpp/公共文档/性能测试/` 打开。其他机器先核实现场是否存在。
+
+下表为 2026-11-09 核对的早期报告。精简新环境可从对应产品仓取得，远端链接固定到当时的提交。
 
 | 特性 | 性能主文档（远端直达） | 新环境中相对 cpp 根的路径 |
 |---|---|---|
