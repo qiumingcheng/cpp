@@ -19,6 +19,7 @@
 | 当前任务 | 先读章节 | 核心入口 |
 |---|---|---|
 | 湖表开发、测试和发布 | 顶部正式分支规则、§0.2 | `qiumingcheng/openGauss-server` 的 `codex/native-lake-clean` |
+| DStore 性能＋湖表＋多写 L0/L1/L2 分档回归 | §0.2.1 | `integration/dstore/run_tiers.sh` 与 `tests/shared_rows/tests/run_tiers.sh` |
 | 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | [本机历史结果与复测入口](公共文档/性能测试/三项性能测试复测入口.md)，以及早期报告与新环境路径 |
 | 新机器准备工作区、确认仓库和版本 | §0.1～§0.4 | 保持 `cpp/各项目` 布局，按 §0.2 的版本表选择源码 |
 | 继续距离复用、列裁剪、UNION ALL Top-K 下推 | §0.2、§0.4 | `公共文档/UNION_ALL与DiskANN_TopK/` |
@@ -90,7 +91,40 @@ cpp/
 | 多写研究／公共基础库 7.0.0 | [CBB](https://github.com/qiumingcheng/CBB) | `main` | `0181b442b27c6a315998c54e4d53db9a0259d3da` | `CBB/` |
 | 多写研究／DMS 7.0.0 与可选单次连接超时 | [DMS](https://github.com/qiumingcheng/DMS) | `main` | `ed7f9e4b39c966b0ac3b9d6f68dd3acef62eed97` | `DMS/` |
 
-**2026-12-29 16:27 单机性能基准与 L0/L1/L2 分档测试入口双仓入仓并普通快进推送。** `qiumingcheng/openGauss-server` 的 `origin/codex/native-lake-clean` 普通快进至 [`5449d7c24`](https://github.com/qiumingcheng/openGauss-server/commit/5449d7c2479e8f86d6259c5a6ed2d25a21f51571)（新增可移植版 `integration/dstore/bench_interleaved_final.py`、`bench_ustore_vs_dstore.py` 与 L0/L1/L2 入口 `run_tiers.sh`）；`qiumingcheng/dstore` 的 `github/main` 普通快进至 [`6d6ff6c`](https://github.com/qiumingcheng/dstore/commit/6d6ff6c903e7656780fdbc2e9a1afe4845247fee)（新增多写 L0/L1/L2 入口 `tests/shared_rows/tests/run_tiers.sh`）。此前合并后在隔离 `gaussdb` 进程内模式补跑通过了 `ordinary.py`、`rows.py`、`og_dstore_row` 湖表 4 套（1,926 checks）、`kill -9` 崩溃恢复（501/501）与官方 17 项 `bench_interleaved_final.py`（16/17 胜出，UPDATE/DELETE 5/5 全部领先 Ustore `1.10×–2.61×`）。分档清单与调用方式见[本机复测步骤](公共文档/openGauss接入DStore/本机复测步骤.md#6-l0--l1--l2-分档统一测试入口2026-12-29-入仓)。
+**2026-12-29 16:27 单机性能基准与 L0/L1/L2 分档测试入口双仓入仓并普通快进推送。** `qiumingcheng/openGauss-server` 的 `origin/codex/native-lake-clean` 普通快进至 [`5449d7c24`](https://github.com/qiumingcheng/openGauss-server/commit/5449d7c2479e8f86d6259c5a6ed2d25a21f51571)（新增可移植版 `integration/dstore/bench_interleaved_final.py`、`bench_ustore_vs_dstore.py` 与 L0/L1/L2 入口 `run_tiers.sh`）；`qiumingcheng/dstore` 的 `github/main` 普通快进至 [`6d6ff6c`](https://github.com/qiumingcheng/dstore/commit/6d6ff6c903e7656780fdbc2e9a1afe4845247fee)（新增多写 L0/L1/L2 入口 `tests/shared_rows/tests/run_tiers.sh`）。此前合并后在隔离 `gaussdb` 进程内模式补跑通过了 `ordinary.py`、`rows.py`、`og_dstore_row` 湖表 4 套（1,926 checks）、`kill -9` 崩溃恢复（501/501）与官方 17 项 `bench_interleaved_final.py`（16/17 胜出，UPDATE/DELETE 5/5 全部领先 Ustore `1.10×–2.61×`）。
+
+#### 0.2.1 DStore（单机性能＋湖表＋多写）L0 / L1 / L2 分档测试与运行方式
+
+分三层组织（支持 `--list` 查看清单、`--dry-run` 仅打印命令）：
+
+| 档位 | 目标定位 / 预计耗时 | `openGauss-server` 入口 (`integration/dstore/run_tiers.sh`) | `dstore` 多写入口 (`tests/shared_rows/tests/run_tiers.sh`) |
+|---|---|---|---|
+| **L0** | 快速核心门禁（~5–6 分钟） | `ordinary.py` + `rows.py` + `og_dstore_row` 湖表 4 套（`layout`/`view`/`aligned`/`flashback`）+ 1 轮官方 17 项 `bench_interleaved_final.py` | 173 Python 单测 + 核心 C++/ASan 套件 + 1 套双容器 3 表（9 对象）V3 故障恢复（`verify_3table_recovery.py`） |
+| **L1** | 标准全量回归（~16–20 分钟） | L0 全部 + `og_dstore` 页模式湖表 4 套（双表空间 8/8 套湖表全覆盖） | 173 Python 单测 + 全套离线 C++/ASan 套件 + 全部 5 套双容器双 DSS 端到端实测（三表 V3、压缩 GC、滚动升级、降级单活切回、重载与孤立 `CHUNK`） |
+| **L2** | 深度压测回归（~40–60 分钟） | L1 全部 + 5 轮稳态 `bench_interleaved_final.py` + `bench_ustore_vs_dstore.py` | L1 全部 + 7 套扩展双容器/DSS/CMS 压测（`verify_live_epq_deadlock`、`verify_soak`、`verify_dss_online_expansion`、`verify_dss_online_backup`、`verify_dss_switch`、`verify_dss_crash_cms`、`verify_recovery_matrix`） |
+
+常用运行命令（单机/湖表/性能需先启动含 `og_dstore`(16237) 与 `og_dstore_row`(16238) 表空间的隔离 `gaussdb` 实例并导出 `PGHOST`、`PGPORT`、`PGDATA`，输出目录每次使用新路径）：
+
+```bash
+# 1) 仅查看任意档位清单（L0 / L1 / L2），不执行
+bash <openGauss-server>/integration/dstore/run_tiers.sh --tier L1 --dstore-repo <dstore> --list
+
+# 2) 单机 + 湖表 + 性能 + 多写按档位联跑（-- 后参数透传给 dstore/run_tiers.sh）
+bash <openGauss-server>/integration/dstore/run_tiers.sh --tier L0 \
+  --out-dir <fresh_out_dir> \
+  --dstore-repo <dstore> \
+  -- --release <dstore_release_dir> --sample <npage02/new_pages> --worker <dstore_worker_bin>
+
+# 3) 仅跑单机 + 湖表 + 性能（省略 --dstore-repo；可用 --skip-basic / --skip-lake / --skip-perf 按需裁剪）
+bash <openGauss-server>/integration/dstore/run_tiers.sh --tier L0 --out-dir <fresh_out_dir>
+
+# 4) 仅跑 DStore 多写分档（支持 --python-only / --offline-only / --live-only）
+bash <dstore>/tests/shared_rows/tests/run_tiers.sh --tier L1 \
+  --out-dir <fresh_mw_out_dir> \
+  --release <dstore_release_dir> --sample <npage02/new_pages> --worker <dstore_worker_bin>
+```
+
+详尽单机本机步骤另见[本机复测步骤](公共文档/openGauss接入DStore/本机复测步骤.md#6-l0--l1--l2-分档统一测试入口2026-12-29-入仓)。
 
 **2026-12-29 16:02 DStore 单机性能优化分支（`codex/dstore-perf-opt`）100% 迁移至双仓正式分支。** 两仓均采用普通快进推送（零 `--force`）并完成远端回读与逐文件零遗漏核对：`qiumingcheng/dstore` 的 `github/main` 合并 `github/codex/dstore-perf-opt`（`a022b0f`、`359f508`，27 文件 0 冲突，26 个非重叠文件逐字节一致，唯一重叠文件 `src/buffer/dstore_buf_mgr.cpp` 完整保留两端改动）至 [`8f83854`](https://github.com/qiumingcheng/dstore/commit/8f83854dc975b9288a2a848e0b03d91077d1bdd3)；`qiumingcheng/openGauss-server` 的 `origin/codex/native-lake-clean` 严格线性快进至 [`b4c597254`](https://github.com/qiumingcheng/openGauss-server/commit/b4c597254cc008ed0392e6d6d97601d848d98b7e)（包含 `5706a7444..b4c597254` 全部 5 提交、24 文件，含进程内 `libog_dstore_inproc.so` 零 `--wrap` 链接及湖表全套兼容修复）。合并后在单机 CMake Release 与多写 `DSTORE_SHARED_FORMAT=2` 两种构建模式下均完成 `libdstore.a`、`libog_dstore_inproc.so`（`ldd -r` 零未定义符号、`dlopen(RTLD_NOW)` ABI v5）与 `dstore_worker` 编译链接验证，通过 173/173 Python 单测、核心 C++/ASan 套件及双容器 3 表（9 对象）V3 故障恢复实测。本地 `.worktrees/native-lake-clean/` 保留原有 4 个未提交湖表改动未触碰。单机性能报告见[DStore 与 Ustore 单机性能优化实测报告](公共文档/openGauss接入DStore/DStore与Ustore单机性能优化实测报告-20261228.md)。
 
