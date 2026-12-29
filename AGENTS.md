@@ -10,17 +10,24 @@
 - 每次接手先查 `git worktree list`、`git branch --show-current` 和 `git status -sb`。优先使用 §0.2 的 `.worktrees/native-lake-clean/`。目录不同时按仓库和分支识别。找不到正式工作树时，在空路径检出远端正式分支，保留现有工作树和本地修改。
 - 推送前按[重建指南](公共文档/工作区维护/Codex云端迁移/跨机器研发工作区重建指南.md#湖表发布前核对)核实仓库、推送地址和当前分支，明确指定目标 `HEAD:refs/heads/codex/native-lake-clean`。推送后回读该远端分支。比较整理前后的代码用两端文件树或 `git diff A B`，不能仅凭提交号不同认定漏推。
 
+**图多跳正式分支（2026-12-29 用户指定，跨工作区生效）**
+
+- 只要用户说“图多跳”“多跳图”“原生图”或“图分支”，默认以 openGauss（Ustore + UBTree RCR/PCR）正式分支 [qiumingcheng/openGauss-server 的 `codex/native-graph-ustore-clean`](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-graph-ustore-clean) 为准进行开发、测试、提交和推送。除非用户另行指定，PG19 版（`qiumingcheng/postgres` 与 `qiumingcheng/age` 的 `codex/migrate-pg19-native-graph`，本机 `.worktrees/pg19-graph-core/`）仅作历史基线与对照。旧文档、旧章节和 PG19 历史提交都不能决定目标分支。
+- 每次接手先查 `git branch --show-current`、`git remote -v` 和 `git status -sb`。优先使用 §0.2 的 `openGauss-graph-ustore/`（当前本地分支 `codex/opengauss-graph-ustore`，上游跟踪 `origin/codex/native-graph-ustore-clean`）；目录不同时按仓库和分支识别。找不到正式工作树时，在空路径检出远端正式分支，保留现有工作树和本地修改。
+- 推送前核实仓库（`qiumingcheng/openGauss-server`）、推送地址和当前分支，明确指定目标 `HEAD:refs/heads/codex/native-graph-ustore-clean`，严格遵守普通快进推送规则，推送后回读该远端分支。文档权威入口在 `公共文档/openGauss图多跳与Ustore适配/`。
+
 **发布硬约束（2026-11-09 最新用户要求）：禁止覆盖远端已有提交或重写已发布历史。禁止 `--force`、`--force-with-lease`、带 `+` 的 refspec 等非快进推送，也不得通过删分支重建或强制更新 API 绕过。后续发布使用新增提交和普通快进 push；每次 push 前先 fetch 核对远端，保留并整合远端改动，先解决冲突并检查合并结果，再推送。冲突未解决或尚有未合并条目时不得 push，不用旧版本替换远端。此前 amend 后覆盖发布的约定已撤销，只保留为历史记录。**
 
-**跨机器接续入口更新：2026-12-23。** 先读本节，再按任务读取相关专题。§2～§7 保留了原 WSL 环境的操作方法与带日期实验记录；其中的历史 HEAD、安装路径、PID、端口占用、“未 push”及测试数字不能直接当作另一台机器或当前远端版本的状态。当前发布版本以 §0.2 为准，后续有新发布时同步更新该表与发布回执。
+**跨机器接续入口更新：2026-12-29。** 先读本节，再按任务读取相关专题。§2～§7 保留了原 WSL 环境的操作方法与带日期实验记录；其中的历史 HEAD、安装路径、PID、端口占用、“未 push”及测试数字不能直接当作另一台机器或当前远端版本的状态。当前发布版本以 §0.2 为准，后续有新发布时同步更新该表与发布回执。
 
 ## 0. 快速导航
 
 | 当前任务 | 先读章节 | 核心入口 |
 |---|---|---|
 | 湖表开发、测试和发布 | 顶部正式分支规则、§0.2 | `qiumingcheng/openGauss-server` 的 `codex/native-lake-clean` |
+| 图多跳开发、测试和发布（openGauss Ustore + UBTree 正式分支） | 顶部图多跳正式分支规则、§0.2、§0.8 | `qiumingcheng/openGauss-server` 的 `codex/native-graph-ustore-clean`（本机 `openGauss-graph-ustore/`；文档见 `公共文档/openGauss图多跳与Ustore适配/`） |
 | DStore 性能＋湖表＋多写 L0/L1/L2 分档回归 | §0.2.1 | `integration/dstore/run_tiers.sh` 与 `tests/shared_rows/tests/run_tiers.sh` |
-| 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | [本机历史结果与复测入口](公共文档/性能测试/三项性能测试复测入口.md)，以及早期报告与新环境路径 |
+| 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | [本机历史结果与复测入口](公共文档/性能测试/三项性能测试复测入口.md)、[openGauss 图多跳验收报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md)，以及早期报告与新环境路径 |
 | 新机器准备工作区、确认仓库和版本 | §0.1～§0.4 | 保持 `cpp/各项目` 布局，按 §0.2 的版本表选择源码 |
 | 继续距离复用、列裁剪、UNION ALL Top-K 下推 | §0.2、§0.4 | `公共文档/UNION_ALL与DiskANN_TopK/` |
 | 继续向量＋标量过滤融合 | §0.2、§0.4 | `公共文档/openGauss类Oracle向标融合/执行包/` |
@@ -30,7 +37,7 @@
 | 操作 PG19 + Apache AGE | §4 | 端口 55439；先 `LOAD 'age'` |
 | 编译、安装或启停 openGauss | §5 | 按 Debug/Release 用途选择脚本 |
 | 继续 HybridRecall 优化或对标 Milvus | §6 | 先看 §6.1 当前代码，再按 §6.5～§6.7 测试 |
-| 继续 PG19 原生多跳图执行（图 B-tree / graph_adj / AGE 邻接） | §7 | `.worktrees/pg19-graph-core/`；当前安装 `pgq-integrated`，不要用历史实验目录 |
+| 查看或对照 PG19 原生多跳图历史基线（图 B-tree / graph_adj / AGE 邻接，仅历史对照） | §7 | `.worktrees/pg19-graph-core/`；后续图多跳开发以 openGauss `openGauss-graph-ustore/` 为准 |
 
 除用户明确要求外，不要跨项目启动服务、修改分支或搬迁文档。执行前先确认当前工作树、dirty 文件、运行进程和容器状态；结束后恢复不再需要的服务，保留用户数据与无关修改。
 
@@ -46,6 +53,7 @@ cpp/
 ├── integration/                  # 原机器可保留，精简新环境不必创建
 ├── deliverables/                 # 原机器可保留，精简包不上传
 ├── openGauss-server/
+├── openGauss-graph-ustore/       # 图多跳正式分支（Ustore + UBTree，跟踪 codex/native-graph-ustore-clean）
 ├── openGauss-vector-filter-p12/
 ├── openGauss-hybrid-recall-consolidate/
 ├── opengauss-native-lake/         # 本机保留的原迁移工作树
@@ -54,7 +62,7 @@ cpp/
 ├── pg_orca/
 ├── daft/
 ├── apache-age-pg19-port/          # 原 AGE 属性统计环境按需保留
-└── .worktrees/pg19-graph-core/
+└── .worktrees/pg19-graph-core/    # 原生图 PG19 历史对照基线（后续以 openGauss-graph-ustore/ 为准）
     ├── postgres19/
     └── apache-age-pg19-port/      # 原生图配套 AGE，与上面的旧环境隔离
 ```
@@ -72,15 +80,16 @@ cpp/
 
 ### 0.2 产品仓库、特性分支与接续版本
 
-下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列。自 2026-12-23 起，原生湖开发、测试及发布默认使用正式分支 `codex/native-lake-clean`，本机工作树为 `.worktrees/native-lake-clean/`。已有工作树先核对分支、HEAD 和本地修改。
+下表用于按特性恢复源码。八条初始映射来自 2026-11-08 至 11-09 的发布。原生湖自 2026-11-21 起单列；自 2026-12-23 起，原生湖开发、测试及发布默认使用正式分支 `codex/native-lake-clean`（本机工作树 `.worktrees/native-lake-clean/`）。自 2026-12-29 起，图多跳开发、测试及发布默认以 openGauss 版正式分支 `codex/native-graph-ustore-clean`（本机目录 `openGauss-graph-ustore/`、本地分支 `codex/opengauss-graph-ustore`）为准，PG19/AGE 版仅作历史对照。已有工作树先核对分支、HEAD 和本地修改。
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
+| **原生多跳图／openGauss 正式版**（Ustore + UBTree RCR/PCR、PGQ DDL、GraphExpand / IDP / Meet / Paths / `pg_graph_statistic`、49 套 `graph_ustorecheck` fastcheck、零 AGE / 零 `graph_adj`） | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-graph-ustore-clean) | `codex/native-graph-ustore-clean`（本机分支 `codex/opengauss-graph-ustore`） | `3fdfcf969307e87828c454db596a37a1a16abba9` | `openGauss-graph-ustore/` |
 | 距离复用＋Top-K 下推＋列裁剪 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-ann-distance-topk-column-pruning` | `533c4bde563f6a221f176bd41d2bffc78223c2a3` | `openGauss-server/` |
 | 向量＋标量过滤融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-vector-scalar-filter` | `5b5331fe3f9b9f22ccc6cacb48c9f91e457589f4` | `openGauss-vector-filter-p12/` |
 | 文本＋向量混合召回 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-hybrid-recall` | `0c2c7f24fd3770a1e5f499e15456063a19c22446` | `openGauss-hybrid-recall-consolidate/` |
-| 原生多跳图／PG 内核 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-native-graph` | `5e051f8302c79f6582cb10a63860f6c297e121de` | `.worktrees/pg19-graph-core/postgres19/` |
-| 原生多跳图／AGE 适配 | [age](https://github.com/qiumingcheng/age) | `codex/migrate-pg19-native-graph` | `dc9f36cb93c3687fceef140707cd72303b62934b` | `.worktrees/pg19-graph-core/apache-age-pg19-port/` |
+| 原生多跳图／PG 内核（历史对照基线） | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-native-graph` | `5e051f8302c79f6582cb10a63860f6c297e121de` | `.worktrees/pg19-graph-core/postgres19/` |
+| 原生多跳图／AGE 适配（历史对照基线） | [age](https://github.com/qiumingcheng/age) | `codex/migrate-pg19-native-graph` | `dc9f36cb93c3687fceef140707cd72303b62934b` | `.worktrees/pg19-graph-core/apache-age-pg19-port/` |
 | PG19＋ORCA＋Daft／PG 基线 | [postgres](https://github.com/qiumingcheng/postgres) | `codex/migrate-pg19-orca-daft` | `7873db5369b967dd53984df34fd800003410d04f` | `postgres19/` |
 | PG19＋ORCA＋Daft／优化器与 PG 执行适配 | [pgorca](https://github.com/qiumingcheng/pgorca) | `codex/migrate-pg19-orca-daft` | `3e19ab2a5729f6418c8fa382072664fd632c601e` | `pg_orca/` |
 | PG19＋ORCA＋Daft／Rust Bridge 与执行引擎 | [Daft](https://github.com/qiumingcheng/Daft) | `codex/migrate-pg19-orca-daft` | `285faf468114b0d7b839c1bcf611c7e606b3dcff` | `daft/` |
@@ -90,6 +99,8 @@ cpp/
 | 多写研究／共享存储 7.0.0 | [DSS](https://github.com/qiumingcheng/DSS) | `main` | `64241327646438608b88f7482de5b37b61da16b8` | `DSS/` |
 | 多写研究／公共基础库 7.0.0 | [CBB](https://github.com/qiumingcheng/CBB) | `main` | `0181b442b27c6a315998c54e4d53db9a0259d3da` | `CBB/` |
 | 多写研究／DMS 7.0.0 与可选单次连接超时 | [DMS](https://github.com/qiumingcheng/DMS) | `main` | `ed7f9e4b39c966b0ac3b9d6f68dd3acef62eed97` | `DMS/` |
+
+**2026-12-29 图多跳正式分支切换至 openGauss（Ustore + UBTree）。** 经用户确认，后续图多跳开发、测试与发布以 `qiumingcheng/openGauss-server` 的 `codex/native-graph-ustore-clean` 为准（本机目录 `openGauss-graph-ustore/`、本地分支 `codex/opengauss-graph-ustore`，已普通快进推送并回读至 [`3fdfcf969`](https://github.com/qiumingcheng/openGauss-server/commit/3fdfcf969307e87828c454db596a37a1a16abba9)，相对上游 `7b4cd7e77` 共 12 个干净提交）。该分支 100% 原生对接 openGauss Ustore + UBTree（RCR & PCR 双模式，零 AGE / 零 `graph_adj`），完整包含 SQL/PGQ DDL、`GraphExpand` / IDP / 双端会合 / 路径遍历与 `pg_graph_statistic*`；验收结果包括 `graph_ustorecheck` 49/49 `ok`（13,061 行 SQL）、`graph_ustore_p8_concurrency.py` 4/4 多线程并发回归、P8 9 项缺陷清零（含 5 项上游 UBTree PCR/CRBuffer 缺陷）、LDBC SF10 16 场景 71 组输入 2,292,139 行零差异，以及终版 Run 8 全部 16 场景胜出 PG19 增强版（几何均值 `1.359×`，M6 `1,961.46 QPS`）与 Neo4j（几何均值 `2.693×`）。详见[openGauss-Ustore 图多跳迁移与性能验收报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md)与[缺陷台账与 P8 排查报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳缺陷台账与P8排查报告.md)。原 PG19/AGE 分支（`codex/migrate-pg19-native-graph`）保留为历史基线与对照。
 
 **2026-12-29 16:27 单机性能基准与 L0/L1/L2 分档测试入口双仓入仓并普通快进推送。** `qiumingcheng/openGauss-server` 的 `origin/codex/native-lake-clean` 普通快进至 [`5449d7c24`](https://github.com/qiumingcheng/openGauss-server/commit/5449d7c2479e8f86d6259c5a6ed2d25a21f51571)（新增可移植版 `integration/dstore/bench_interleaved_final.py`、`bench_ustore_vs_dstore.py` 与 L0/L1/L2 入口 `run_tiers.sh`）；`qiumingcheng/dstore` 的 `github/main` 普通快进至 [`6d6ff6c`](https://github.com/qiumingcheng/dstore/commit/6d6ff6c903e7656780fdbc2e9a1afe4845247fee)（新增多写 L0/L1/L2 入口 `tests/shared_rows/tests/run_tiers.sh`）。此前合并后在隔离 `gaussdb` 进程内模式补跑通过了 `ordinary.py`、`rows.py`、`og_dstore_row` 湖表 4 套（1,926 checks）、`kill -9` 崩溃恢复（501/501）与官方 17 项 `bench_interleaved_final.py`（16/17 胜出，UPDATE/DELETE 5/5 全部领先 Ustore `1.10×–2.61×`）。
 
@@ -357,7 +368,8 @@ bash <dstore>/tests/shared_rows/tests/run_tiers.sh --tier L1 \
 | 距离复用＋列裁剪＋Top-K 下推 | `公共文档/UNION_ALL与DiskANN_TopK/设计/`、`源码解读/`、`测试/`、`迁移/` | 某些 README 仍描述旧实验版本；先对照 §0.2 与迁移记录。已在最终分支中的补丁不能重复应用 |
 | 向量＋标量过滤融合 | `公共文档/openGauss类Oracle向标融合/执行包/MODEL_HANDOFF_PROMPT.md`、`继续开发交接.md`、`已知未闭合事项.md` | 同包 `scripts/`、`specs/`、`sql/`、`state/`、`templates/` 与必要证据属于研发资产，不能只迁 Markdown |
 | HybridRecall | `公共文档/两路召回对比Milvus/交接文档_继续优化.md`、`HybridRecall与Milvus测试数据、有效优化及结果总结.md` | 历史性能报告绑定当时的源码、构建、数据与参数；新源码不能沿用旧性能结论。基准入口见 `deliverables/hybrid_vs_milvus_bench/` |
-| 原生图＋AGE | `公共文档/PostgreSQL19原生多跳图执行与AGE适配/执行包/MODEL_HANDOFF_PROMPT.md`、`继续开发交接提示词.md` | 活动任务仍为 `G1-080`；保留 `scripts/checks/specs/include/decisions/state` 及校验器引用的 `golden/evidence`。不得与 ORCA/Daft 的 PG 实例混用 |
+| 原生多跳图（openGauss 正式版） | `公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md`、`openGauss-Ustore图多跳缺陷台账与P8排查报告.md`、`openGauss-Ustore图多跳迁移实施计划.md` | 后续图多跳以 `openGauss-graph-ustore/`（远端 `codex/native-graph-ustore-clean`）为准；仓内回归入口为 `make -C src/test/regress graph_ustorecheck`（49 套）与 `src/test/regress/graph_ustore_p8_concurrency.py` |
+| 原生图＋AGE（PG19 历史对照） | `公共文档/PostgreSQL19原生多跳图执行与AGE适配/执行包/MODEL_HANDOFF_PROMPT.md`、`继续开发交接提示词.md` | 仅作历史基线与对照；活动任务记录仍为 `G1-080`，保留 `scripts/checks/specs/include/decisions/state` 及校验器引用的 `golden/evidence`，不得与 ORCA/Daft 的 PG 实例混用 |
 | PG19＋ORCA＋Daft | `公共文档/多模优化与计算/执行包/MODEL_HANDOFF_PROMPT.md`、`继续开发交接提示词.md`、从零构建指南 | 活动任务仍为 `P2-001-D`；72 小时稳定性门未完成。根任务 YAML/JSON、执行包与 `integration/pg19-pgorca-daft/` 共同组成任务入口 |
 
 当前精简发布不单独上传这些专题目录和执行包。源码仓内已有的 SQL、fixtures、预期结果与测试随源码取得；原机器的历史资料继续保留。如果以后需要恢复原任务控制流程，必须同时取得它引用的真实规格、状态与必要证据，不能一边省略 `golden/evidence` 一边声称校验器或旧任务包可完整运行。大体积数据另行归档，不能据此删除原资产。
@@ -389,9 +401,10 @@ bash <dstore>/tests/shared_rows/tests/run_tiers.sh --tier L1 \
 
 本轮修复仅涉及测试准备和说明：当前内核拒绝空 `listen_addresses`，README改为本机回环监听；Oracle 5万条向量建索引超过固定5分钟，新增仅作用于fixture的可配置超时，默认仍300000毫秒，本机显式1800000。核心用例超时、断言、固定输入/预期及产品内核均未修改。Release二进制构建于 `48772c4eb`，与最终提交的产品源码无差异；两次前置失败均已记录，第三次完整运行通过，修复已普通快进push，无历史重写。
 
-### 0.8 三项性能报告快速定位（2026-12-26 更新）
+### 0.8 三项性能报告快速定位（2026-12-29 更新）
 
-本机优先读取[三项性能测试复测入口](公共文档/性能测试/三项性能测试复测入口.md)和[性能总览](公共文档/性能测试/向标融合、图多跳与向文融合性能测试报告-20261226.md)。前者索引三套环境、四组场景，含向文融合带过滤测试。跨工作区时可从 `/data/qiumc/code/cpp/公共文档/性能测试/` 打开。其他机器先核实现场是否存在。
+- **openGauss 图多跳（Ustore + UBTree，正式主线）**：优先读取[openGauss-Ustore 图多跳迁移与性能验收报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md)（终版 Run 8 相对 PG19 增强版 16/16 全胜，几何均值 `1.359×`；相对 Neo4j 16/16 全胜，几何均值 `2.693×`）与[缺陷台账与 P8 排查报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳缺陷台账与P8排查报告.md)。
+- **本机三套长期保留性能测试现场（2026-12-26）**：读取[三项性能测试复测入口](公共文档/性能测试/三项性能测试复测入口.md)和[性能总览](公共文档/性能测试/向标融合、图多跳与向文融合性能测试报告-20261226.md)（其中的图多跳现场为 PG19 LDBC SF10 基线对照）。前者索引三套环境、四组场景，含向文融合带过滤测试。跨工作区时可从 `/data/qiumc/code/cpp/公共文档/性能测试/` 打开。其他机器先核实现场是否存在。
 
 下表为 2026-11-09 核对的早期报告。精简新环境可从对应产品仓取得，远端链接固定到当时的提交。
 
@@ -1101,7 +1114,9 @@ python3 "$P" --out "$E/纯分支复测_召回99_$RUN_ID" --seconds 30 --warmup 1
 - **代码/恢复：** HEAD/产品仍e84f354971，无新产品提交/成本/索引变化。三个.cpp临时180新增/1删除归档在run_v1/temporary_reentry.patch，14:31精确撤回；Release日志release_incremental_20261019_143145.log于14:35:34成功，安装/实际PID3076055回到efe0796e完整hash。恢复版原生5/5、EOF交错85/85、12872四模式ID、并发400、20错误/80超时尝试及恢复全过；脚本解码5项通过，见restored_validation/summary.json。
 - **资源/继续：** 14:41:30 fast停OG，配置精确恢复8c83e997…/默认池OFF；hnsw_repeat19探针和原/新增线程亲和性恢复，原tracefs保留。Milvus/Oracle未启动，目标端口关闭，原dirty/基准数据/索引保留；最终核验completion.json。重做必须新目录、重新诊断编译并核验hash，恢复版无emit符号；不得恢复旧0b2。下一步须先有稳定干净配对才能定微观因，或单独推进页头＋锁预取去插桩的安全与完整执行/端到端验收，不合入重复搜索。
 
-## 7. PG19 原生多跳图执行、graph_adj 与 AGE 邻接适配（本机记录截至 2026-10-25）
+## 7. PG19 原生多跳图执行、graph_adj 与 AGE 邻接适配（历史对照基线，本机记录截至 2026-10-25）
+
+> **2026-12-29 生效提示**：图多跳开发、测试与发布已统一以 openGauss 正式版（`qiumingcheng/openGauss-server` 的 `codex/native-graph-ustore-clean`，本机 `openGauss-graph-ustore/`，文档见 `公共文档/openGauss图多跳与Ustore适配/`）为准；本节 PG19 / AGE 内容仅保留作历史基线与对照。
 
 **跨机接续补充（2026-11-08）：** 远端 PG 已发布为 `baefa21b3`、AGE 为 `dc9f36cb`，完整 SHA 见 §0.2。本次新增所有权迁移、并发诊断与统计预算修复仅完成静态复核，未编译测试；下方的安装、运行、性能和回归数据均是旧源码对应的本机历史证据，不能改写为远端新版本已通过。
 
