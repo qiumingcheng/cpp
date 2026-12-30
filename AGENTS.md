@@ -18,7 +18,7 @@
 
 **发布硬约束（2026-11-09 最新用户要求）：禁止覆盖远端已有提交或重写已发布历史。禁止 `--force`、`--force-with-lease`、带 `+` 的 refspec 等非快进推送，也不得通过删分支重建或强制更新 API 绕过。后续发布使用新增提交和普通快进 push；每次 push 前先 fetch 核对远端，保留并整合远端改动，先解决冲突并检查合并结果，再推送。冲突未解决或尚有未合并条目时不得 push，不用旧版本替换远端。此前 amend 后覆盖发布的约定已撤销，只保留为历史记录。**
 
-**跨机器接续入口更新：2026-12-29。** 先读本节，再按任务读取相关专题。§2～§7 保留了原 WSL 环境的操作方法与带日期实验记录；其中的历史 HEAD、安装路径、PID、端口占用、“未 push”及测试数字不能直接当作另一台机器或当前远端版本的状态。当前发布版本以 §0.2 为准，后续有新发布时同步更新该表与发布回执。
+**跨机器接续入口更新：2026-12-30。** 先读本节，再按任务读取相关专题。§2～§7 保留了原 WSL 环境的操作方法与带日期实验记录；其中的历史 HEAD、安装路径、PID、端口占用、“未 push”及测试数字不能直接当作另一台机器或当前远端版本的状态。当前发布版本以 §0.2 为准，后续有新发布时同步更新该表与发布回执。
 
 ## 0. 快速导航
 
@@ -27,7 +27,7 @@
 | 湖表开发、测试和发布 | 顶部正式分支规则、§0.2 | `qiumingcheng/openGauss-server` 的 `codex/native-lake-clean` |
 | 图多跳开发、测试和发布（openGauss Ustore + UBTree 正式分支） | 顶部图多跳正式分支规则、§0.2、§0.8 | `qiumingcheng/openGauss-server` 的 `codex/native-graph-ustore-clean`（本机 `openGauss-graph-ustore/`；文档见 `公共文档/openGauss图多跳与Ustore适配/`） |
 | DStore 性能＋湖表＋多写 L0/L1/L2 分档回归 | §0.2.1 | `integration/dstore/run_tiers.sh` 与 `tests/shared_rows/tests/run_tiers.sh` |
-| 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | [本机历史结果与复测入口](公共文档/性能测试/三项性能测试复测入口.md)、[openGauss 图多跳验收报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md)，以及早期报告与新环境路径 |
+| 查找图多跳、向标融合、向文融合的性能报告 | §0.8 | [本机历史结果与复测入口](公共文档/性能测试/三项性能测试复测入口.md)、[openGauss 图多跳验收报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md)、[openGauss-UBTree 读写极限优化报告](公共文档/openGauss图多跳与Ustore适配/openGauss-UBTree图读写极限优化性能测试报告-20261230.md)，以及早期报告与新环境路径 |
 | 新机器准备工作区、确认仓库和版本 | §0.1～§0.4 | 保持 `cpp/各项目` 布局，按 §0.2 的版本表选择源码 |
 | 继续距离复用、列裁剪、UNION ALL Top-K 下推 | §0.2、§0.4 | `公共文档/UNION_ALL与DiskANN_TopK/` |
 | 继续向量＋标量过滤融合 | §0.2、§0.4 | `公共文档/openGauss类Oracle向标融合/执行包/` |
@@ -84,7 +84,7 @@ cpp/
 
 | 特性／组件 | 个人仓库 | 分支 | 完整提交 SHA | 工作区内目录 |
 |---|---|---|---|---|
-| **原生多跳图／openGauss 正式版**（Ustore + UBTree RCR/PCR、PGQ DDL、GraphExpand / IDP / Meet / Paths / `pg_graph_statistic`、49 套 `graph_ustorecheck` fastcheck、零 AGE / 零 `graph_adj`） | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-graph-ustore-clean) | `codex/native-graph-ustore-clean`（本机分支 `codex/opengauss-graph-ustore`） | `3fdfcf969307e87828c454db596a37a1a16abba9` | `openGauss-graph-ustore/` |
+| **原生多跳图／openGauss 正式版**（Ustore + UBTree RCR/PCR、Posting 压缩与增量 WAL、覆盖批扩与 L1 路由、INCLUDE 下推 / OpFusion / 批插、WAL/DW/异步写回、PGQ DDL、49 套 `graph_ustorecheck` fastcheck、零 AGE / 零 `graph_adj`） | [openGauss-server](https://github.com/qiumingcheng/openGauss-server/tree/codex/native-graph-ustore-clean) | `codex/native-graph-ustore-clean`（本机分支 `codex/opengauss-graph-ustore`） | `b1cc868395bdb09a2bf0c505d299764b2042fe43` | `openGauss-graph-ustore/` |
 | 距离复用＋Top-K 下推＋列裁剪 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-ann-distance-topk-column-pruning` | `533c4bde563f6a221f176bd41d2bffc78223c2a3` | `openGauss-server/` |
 | 向量＋标量过滤融合 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-vector-scalar-filter` | `5b5331fe3f9b9f22ccc6cacb48c9f91e457589f4` | `openGauss-vector-filter-p12/` |
 | 文本＋向量混合召回 | [openGauss-server](https://github.com/qiumingcheng/openGauss-server) | `codex/migrate-hybrid-recall` | `0c2c7f24fd3770a1e5f499e15456063a19c22446` | `openGauss-hybrid-recall-consolidate/` |
@@ -99,6 +99,8 @@ cpp/
 | 多写研究／共享存储 7.0.0 | [DSS](https://github.com/qiumingcheng/DSS) | `main` | `64241327646438608b88f7482de5b37b61da16b8` | `DSS/` |
 | 多写研究／公共基础库 7.0.0 | [CBB](https://github.com/qiumingcheng/CBB) | `main` | `0181b442b27c6a315998c54e4d53db9a0259d3da` | `CBB/` |
 | 多写研究／DMS 7.0.0 与可选单次连接超时 | [DMS](https://github.com/qiumingcheng/DMS) | `main` | `ed7f9e4b39c966b0ac3b9d6f68dd3acef62eed97` | `DMS/` |
+
+**2026-12-30 openGauss 原生 Ustore + UBTree 图读写极限优化合入并快进推送。** `qiumingcheng/openGauss-server` 的 `codex/native-graph-ustore-clean` 普通快进推送并回读至 [`b1cc86839`](https://github.com/qiumingcheng/openGauss-server/commit/b1cc868395bdb09a2bf0c505d299764b2042fe43)（代码提交 [`bd31e8acf`](https://github.com/qiumingcheng/openGauss-server/commit/bd31e8acf0f5d96e6f6680b7a5c374dc13a3bb68)，37 文件 `+6,128/-187` 行；文档提交 `b1cc86839`，同步报告至 `docs/zh/graph/openGauss-UBTree图读写极限优化性能测试报告-20261230.md`）。全部为正规通用内核机制、严格 ACID（`synchronous_commit = on`、`enable_double_write = on`、`full_page_writes = off`）：UBTree 键前缀 Posting 压缩（`-36%` 页数）与增量 WAL + 三套恢复引擎回放、RCR/PCR 页级快路径与会话级 L1 路由缓存、`D1` 成本模型稳态修复、`INCLUDE` 列索引过滤下推（含完整 MVCC/EPQ）、`OpFusion` 1/2 表查找连接旁路与 Ustore/UBTree 批插，以及 `WalWriter` 丢唤醒修复 / `O_DSYNC` 预分配双写 / 异步 `FileWriteback`。正式仓库重编实测 `graph_ustorecheck` **49/49 `ok`**；终版 V4 全量验收通过 ACID + `kill -9` 崩溃恢复、`P8` 4/4 并发、LDBC SF10 RCR/PCR 71/71（`2,292,139` 行）逐行零差异，性能实现 **DQL 16/16**（vs Neo4j `2.70×–14.97×`、vs PG19 增强版 `1.37×–4.02×`、vs OG `graph_adj` V9 4/4 `2.41×–15.92×`、vs PG19 Max `graph_adj` 6/6 `1.54×–4.72×`）与 **严格 ACID DML 13/13**（vs Neo4j `1.23×–9.25×`、vs OG `graph_adj` V9 12/12 `1.14×–7.59×`）全面领先。详见[openGauss-UBTree 图读写极限优化性能测试报告](公共文档/openGauss图多跳与Ustore适配/openGauss-UBTree图读写极限优化性能测试报告-20261230.md)。
 
 **2026-12-29 图多跳正式分支切换至 openGauss（Ustore + UBTree）。** 经用户确认，后续图多跳开发、测试与发布以 `qiumingcheng/openGauss-server` 的 `codex/native-graph-ustore-clean` 为准（本机目录 `openGauss-graph-ustore/`、本地分支 `codex/opengauss-graph-ustore`，已普通快进推送并回读至 [`3fdfcf969`](https://github.com/qiumingcheng/openGauss-server/commit/3fdfcf969307e87828c454db596a37a1a16abba9)，相对上游 `7b4cd7e77` 共 12 个干净提交）。该分支 100% 原生对接 openGauss Ustore + UBTree（RCR & PCR 双模式，零 AGE / 零 `graph_adj`），完整包含 SQL/PGQ DDL、`GraphExpand` / IDP / 双端会合 / 路径遍历与 `pg_graph_statistic*`；验收结果包括 `graph_ustorecheck` 49/49 `ok`（13,061 行 SQL）、`graph_ustore_p8_concurrency.py` 4/4 多线程并发回归、P8 9 项缺陷清零（含 5 项上游 UBTree PCR/CRBuffer 缺陷）、LDBC SF10 16 场景 71 组输入 2,292,139 行零差异，以及终版 Run 8 全部 16 场景胜出 PG19 增强版（几何均值 `1.359×`，M6 `1,961.46 QPS`）与 Neo4j（几何均值 `2.693×`）。详见[openGauss-Ustore 图多跳迁移与性能验收报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳迁移与性能验收报告.md)与[缺陷台账与 P8 排查报告](公共文档/openGauss图多跳与Ustore适配/openGauss-Ustore图多跳缺陷台账与P8排查报告.md)。原 PG19/AGE 分支（`codex/migrate-pg19-native-graph`）保留为历史基线与对照。
 
